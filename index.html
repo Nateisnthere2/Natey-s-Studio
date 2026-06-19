@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Natey's Studio — Creative Canvas</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Poppins:wght@400;700&family=Dancing+Script:wght@700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f1419; --bg-2: #161c24; --bg-3: #1f2731;
+    --panel: #1a212b; --panel-2: #222b36;
+    --border: #2d3744; --border-light: #3a4655;
+    --fg: #e6f0fa; --muted: #8b9bb4; --muted-2: #5a6b85;
+    --accent: #2d9cff; --accent-2: #5ab8ff; --accent-glow: rgba(45, 156, 255, 0.4);
+    --success: #6dd58c; --danger: #ff5d5d; --selection: #2d9cff;
+    --warning: #ff9500;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'Space Grotesk', sans-serif; background: var(--bg); color: var(--fg); overflow: hidden; height: 100vh; user-select: none; }
+  body::before { content: ''; position: fixed; inset: 0; background: radial-gradient(ellipse 900px 600px at 15% -10%, rgba(45, 156, 255, 0.08), transparent 60%), radial-gradient(ellipse 700px 500px at 85% 110%, rgba(90, 184, 255, 0.05), transparent 60%); pointer-events: none; z-index: 0; }
+  @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes popIn { 0% { opacity: 0; transform: scale(0.9); } 60% { transform: scale(1.02); } 100% { opacity: 1; transform: scale(1); } }
+  @keyframes pulse { 0%, 100% { box-shadow: 0 0 0 0 var(--accent-glow); } 50% { box-shadow: 0 0 0 8px transparent; } }
+  @keyframes shine { 0% { background-position: -200% center; } 100% { background-position: 200% center; } }
+  @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+  .home-screen { position: fixed; inset: 0; background: var(--bg); z-index: 1000; display: flex; flex-direction: column; align-items: center; overflow-y: auto; padding: 40px 20px; }
+  .home-logo { width: 80px; height: 80px; background: linear-gradient(135deg, var(--accent), var(--accent-2)); border-radius: 20px; display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 44px; box-shadow: 0 10px 40px var(--accent-glow); margin-bottom: 24px; animation: float 4s ease-in-out infinite; }
+  .home-title { font-size: 42px; font-weight: 700; letter-spacing: -0.03em; margin: 0 0 8px 0; text-align: center; background: linear-gradient(90deg, var(--fg), var(--muted), var(--fg)); background-size: 200% auto; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; animation: shine 6s linear infinite; }
+  .home-subtitle { color: var(--muted); font-size: 16px; margin-bottom: 32px; text-align: center; }
+  .home-tabs { display: flex; gap: 4px; background: var(--panel); padding: 4px; border-radius: 10px; margin-bottom: 24px; border: 1px solid var(--border); }
+  .home-tab { padding: 8px 20px; background: transparent; border: none; color: var(--muted); border-radius: 7px; cursor: pointer; font-family: inherit; font-weight: 500; font-size: 14px; transition: all 0.2s; }
+  .home-tab.active { background: var(--accent); color: #fff; box-shadow: 0 2px 8px var(--accent-glow); }
+  .home-content { width: 100%; max-width: 880px; animation: fadeIn 0.3s; }
+  .home-content.hidden { display: none; }
+  .home-section-title { font-size: 12px; text-transform: uppercase; letter-spacing: 0.15em; color: var(--muted); margin-bottom: 16px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+  .templates-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 32px; }
+  .template-btn { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 0; cursor: pointer; transition: all 0.25s; text-align: left; color: var(--fg); display: flex; flex-direction: column; overflow: hidden; font-family: inherit; }
+  .template-btn:hover { border-color: var(--accent); transform: translateY(-3px); box-shadow: 0 10px 25px rgba(0,0,0,0.3); }
+  .template-preview { width: 100%; height: 140px; background: var(--bg-3); display: grid; place-items: center; position: relative; overflow: hidden; }
+  .template-info { padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; }
+  .template-name { font-size: 14px; font-weight: 600; }
+  .template-dims { font-size: 11px; color: var(--muted); font-family: 'JetBrains Mono', monospace; }
+  .custom-card { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 28px; box-shadow: 0 10px 40px rgba(0,0,0,0.2); }
+  .size-row { display: flex; gap: 12px; align-items: flex-end; margin-bottom: 20px; }
+  .size-input-group { flex: 1; }
+  .size-input-group label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; display: block; margin-bottom: 6px; }
+  .size-input, .unit-select { width: 100%; background: var(--bg-2); border: 1px solid var(--border-light); color: var(--fg); padding: 12px; border-radius: 8px; font-family: 'JetBrains Mono', monospace; font-size: 16px; outline: none; }
+  .quick-sizes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 24px; }
+  .quick-size-btn { background: var(--bg-2); border: 1px solid var(--border); color: var(--muted); padding: 8px; border-radius: 6px; cursor: pointer; font-family: inherit; font-size: 11px; font-weight: 500; transition: all 0.2s; text-align: center; }
+  .quick-size-btn:hover { background: var(--bg-3); color: var(--accent); border-color: var(--accent); }
+  .bg-options { display: flex; gap: 10px; margin-bottom: 24px; }
+  .bg-option { flex: 1; aspect-ratio: 2/1; border-radius: 8px; border: 2px solid var(--border); cursor: pointer; transition: all 0.2s; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; color: var(--muted); }
+  .bg-option.active { border-color: var(--accent); color: var(--fg); box-shadow: 0 0 0 3px var(--accent-glow); }
+  .start-btn { width: 100%; padding: 16px; background: linear-gradient(180deg, var(--accent), #1a85e6); color: #fff; border: none; border-radius: 10px; font-size: 16px; font-weight: 700; cursor: pointer; transition: all 0.2s; box-shadow: 0 6px 20px var(--accent-glow); font-family: inherit; display: flex; align-items: center; justify-content: center; gap: 10px; }
+  .start-btn:hover { filter: brightness(1.1); transform: translateY(-1px); }
+  .recent-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .recent-card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; cursor: pointer; transition: all 0.25s; }
+  .recent-card:hover { border-color: var(--accent); transform: translateY(-3px); }
+  .recent-thumb { width: 100%; aspect-ratio: 16/9; background: var(--bg-3); display: grid; place-items: center; color: var(--muted-2); background-size: cover; background-position: center; }
+  .empty-state { text-align: center; padding: 60px 20px; color: var(--muted); grid-column: 1 / -1; border: 2px dashed var(--border); border-radius: 12px; }
+  .app { position: relative; z-index: 1; display: grid; grid-template-rows: 50px auto 1fr 28px; height: 100vh; }
+  .top-bar { display: flex; align-items: center; gap: 0; padding: 0 12px; background: linear-gradient(180deg, var(--panel) 0%, var(--bg-2) 100%); border-bottom: 1px solid var(--border); z-index: 10; }
+  .brand { display: flex; align-items: center; gap: 8px; padding-right: 12px; border-right: 1px solid var(--border); margin-right: 8px; cursor: pointer; }
+  .logo { width: 28px; height: 28px; background: linear-gradient(135deg, var(--accent), var(--accent-2)); border-radius: 7px; display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 16px; }
+  .brand-text h1 { font-size: 13px; font-weight: 700; margin: 0; line-height: 1; }
+  .brand-text .subtitle { font-size: 9px; color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; }
+  .top-group { display: flex; align-items: center; gap: 2px; padding: 0 6px; border-right: 1px solid var(--border); height: 36px; }
+  .top-group:last-of-type { border-right: none; }
+  .btn { display: inline-flex; align-items: center; gap: 5px; padding: 5px 8px; background: transparent; border: 1px solid transparent; color: var(--fg); border-radius: 6px; font-family: inherit; font-size: 12px; font-weight: 500; cursor: pointer; transition: all 0.15s; white-space: nowrap; }
+  .btn:hover:not(:disabled) { background: var(--bg-3); border-color: var(--border-light); }
+  .btn.primary { background: linear-gradient(180deg, var(--accent), #1a85e6); color: #fff; font-weight: 600; box-shadow: 0 1px 8px var(--accent-glow); }
+  .btn.danger { background: var(--danger); color: #fff; }
+  .btn.warning { background: var(--warning); color: #000; }
+  .btn.icon-only { padding: 5px 7px; }
+  .btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .btn kbd { font-family: 'JetBrains Mono', monospace; font-size: 9px; background: rgba(255,255,255,0.07); border: 1px solid var(--border-light); border-radius: 3px; padding: 1px 4px; color: var(--muted); }
+  .zoom-display { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--muted); min-width: 42px; text-align: center; }
+  .spacer { flex: 1; }
+  .warning-banner { background: var(--warning); color: #000; text-align: center; padding: 4px; font-size: 11px; font-weight: 700; display: none; }
+  .main-content { display: grid; grid-template-columns: 180px 1fr 260px; overflow: hidden; }
+  .left-sidebar { background: var(--panel); border-right: 1px solid var(--border); display: flex; flex-direction: column; overflow: hidden; }
+  .sidebar-header { padding: 10px 12px 8px; font-size: 10px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); font-weight: 600; border-bottom: 1px solid var(--border); }
+  .tools-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 8px; overflow-y: auto; }
+  .tool-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 8px 4px 5px; background: var(--bg-2); border: 1px solid var(--border); color: var(--muted); border-radius: 7px; cursor: pointer; transition: all 0.15s; font-family: inherit; position: relative; min-height: 54px; }
+  .tool-btn i { font-size: 15px; transition: transform 0.2s; }
+  .tool-btn span.tool-name { font-size: 9.5px; font-weight: 500; }
+  .tool-btn .tool-key { position: absolute; top: 2px; right: 3px; font-size: 7px; color: var(--muted-2); font-family: 'JetBrains Mono', monospace; background: rgba(0,0,0,0.25); padding: 0px 3px; border-radius: 2px; }
+  .tool-btn:hover { background: var(--bg-3); color: var(--fg); border-color: var(--border-light); transform: translateY(-1px); }
+  .tool-btn:hover i { transform: scale(1.1); }
+  .tool-btn.active { background: linear-gradient(180deg, var(--accent), #1a85e6); color: #fff; border-color: var(--accent); box-shadow: 0 3px 12px var(--accent-glow); }
+  .tool-btn.active .tool-key { color: rgba(255,255,255,0.7); background: rgba(0,0,0,0.15); }
+  .canvas-area { background: radial-gradient(circle at 50% 50%, var(--bg-2), var(--bg)); overflow: hidden; position: relative; display: flex; align-items: center; justify-content: center; padding: 30px; gap: 30px; }
+  .canvas-stack { position: relative; background: conic-gradient(#e8e8e8 25%, #f5f5f5 0 50%, #e8e8e8 0 75%, #f5f5f5 0) 0 0/20px 20px; box-shadow: 0 0 0 1px var(--border-light), 0 20px 60px rgba(0,0,0,0.55); transition: transform 0.08s ease-out; transform-origin: center center; flex-shrink: 0; }
+  .layer-canvas { position: absolute; top: 0; left: 0; pointer-events: none; }
+  .layer-canvas.active { pointer-events: auto; cursor: crosshair; }
+  .handle { position: absolute; width: 9px; height: 9px; background: #fff; border: 1.5px solid var(--selection); border-radius: 2px; pointer-events: auto; z-index: 21; box-shadow: 0 2px 6px rgba(0,0,0,0.4); }
+  .handle.tl { top: -5px; left: -5px; cursor: nwse-resize; }
+  .handle.tr { top: -5px; right: -5px; cursor: nesw-resize; }
+  .handle.bl { bottom: -5px; left: -5px; cursor: nesw-resize; }
+  .handle.br { bottom: -5px; right: -5px; cursor: nwse-resize; }
+  .right-sidebar { background: var(--panel); border-left: 1px solid var(--border); display: flex; flex-direction: column; overflow: hidden; }
+  .sidebar-section { padding: 10px 12px; border-bottom: 1px solid var(--border); flex-shrink: 0; }
+  .sidebar-section:last-child { border-bottom: none; flex: 1; display: flex; flex-direction: column; min-height: 0; }
+  .section-title { font-size: 10px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); margin: 0 0 8px; font-weight: 600; }
+  .color-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .color-preview { width: 44px; height: 44px; border-radius: 8px; border: 2px solid var(--border-light); box-shadow: 0 3px 10px rgba(0,0,0,0.3); position: relative; background-image: conic-gradient(#e8e8e8 25%, #f5f5f5 0 50%, #e8e8e8 0 75%, #f5f5f5 0) 0 0/8px 8px; }
+  .color-preview-inner { position: absolute; inset: 0; border-radius: 6px; }
+  .color-info { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+  .color-hex { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--fg); text-transform: uppercase; background: var(--bg-2); border: 1px solid var(--border); border-radius: 4px; padding: 4px 6px; width: 100%; outline: none; }
+  input[type="color"] { width: 100%; height: 24px; border: 1px solid var(--border); border-radius: 4px; background: var(--bg-2); cursor: pointer; padding: 2px; }
+  .swatches { display: grid; grid-template-columns: repeat(8, 1fr); gap: 3px; margin-top: 6px; }
+  .swatch { aspect-ratio: 1; border-radius: 4px; cursor: pointer; border: 1px solid rgba(255,255,255,0.08); transition: all 0.15s; }
+  .swatch:hover { transform: scale(1.2); box-shadow: 0 0 0 1px var(--accent); }
+  .slider-row { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; }
+  .slider-label { display: flex; justify-content: space-between; font-size: 10px; color: var(--muted); }
+  .slider-label strong { color: var(--fg); font-family: 'JetBrains Mono', monospace; font-size: 10px; }
+  input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 3px; background: var(--bg-3); border-radius: 2px; outline: none; }
+  input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; background: var(--accent); border: 2px solid var(--panel); border-radius: 50%; cursor: pointer; box-shadow: 0 2px 6px var(--accent-glow); }
+  input[type="range"]::-moz-range-thumb { width: 12px; height: 12px; background: var(--accent); border: 2px solid var(--panel); border-radius: 50%; cursor: pointer; }
+  .layer-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; margin-bottom: 8px; }
+  .layer-actions .btn { justify-content: center; padding: 5px 6px; font-size: 10px; gap: 4px; }
+  .layer-actions .btn i { font-size: 9px; }
+  .layers-list { display: flex; flex-direction: column; gap: 3px; overflow-y: auto; flex: 1; min-height: 0; }
+  .layer-item { display: flex; align-items: center; gap: 6px; padding: 5px 6px; background: var(--bg-2); border: 1px solid var(--border); border-radius: 6px; cursor: pointer; transition: all 0.15s; }
+  .layer-item:hover { background: var(--bg-3); }
+  .layer-item.active { background: linear-gradient(180deg, rgba(45,156,255,0.18), rgba(45,156,255,0.06)); border-color: var(--accent); }
+  .layer-visibility { width: 20px; height: 20px; display: grid; place-items: center; background: transparent; border: none; color: var(--muted); cursor: pointer; border-radius: 4px; font-size: 11px; }
+  .layer-thumb { width: 26px; height: 26px; border-radius: 3px; border: 1px solid var(--border-light); background-image: conic-gradient(#e8e8e8 25%, #f5f5f5 0 50%, #e8e8e8 0 75%, #f5f5f5 0) 0 0/6px 6px; background-size: cover; flex-shrink: 0; position: relative; overflow: hidden; }
+  .layer-name { flex: 1; font-size: 11px; color: var(--fg); background: transparent; border: none; outline: none; font-family: inherit; padding: 2px 3px; border-radius: 3px; min-width: 0; }
+  .layer-opacity { font-size: 9px; color: var(--muted); font-family: 'JetBrains Mono', monospace; }
+  .status-bar { display: flex; align-items: center; gap: 14px; padding: 0 12px; background: var(--panel); border-top: 1px solid var(--border); font-size: 10px; color: var(--muted); }
+  .status-bar strong { color: var(--fg); font-weight: 600; margin-left: 3px; font-family: 'JetBrains Mono', monospace; font-size: 10px; }
+  .props-row { display: flex; gap: 6px; align-items: center; margin-bottom: 8px; flex-wrap: wrap; }
+  .props-row select { flex: 1; background: var(--bg-2); border: 1px solid var(--border-light); color: var(--fg); padding: 6px; border-radius: 5px; font-family: inherit; font-size: 11px; outline: none; }
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(10, 8, 6, 0.78); backdrop-filter: blur(10px); display: none; align-items: center; justify-content: center; z-index: 100; }
+  .modal-backdrop.show { display: flex; animation: fadeIn 0.2s; }
+  .modal { background: var(--panel); border: 1px solid var(--border-light); border-radius: 14px; width: 600px; max-width: 92vw; max-height: 88vh; display: flex; flex-direction: column; box-shadow: 0 28px 90px rgba(0,0,0,0.65); animation: popIn 0.3s; }
+  .modal-header { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid var(--border); }
+  .modal-header h2 { margin: 0; font-size: 17px; font-weight: 700; }
+  .modal-close { width: 30px; height: 30px; display: grid; place-items: center; background: transparent; border: 1px solid var(--border); color: var(--muted); border-radius: 6px; cursor: pointer; font-size: 13px; }
+  .modal-close:hover { background: var(--bg-3); color: var(--fg); }
+  .modal-tabs { display: flex; gap: 2px; padding: 0 16px; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+  .modal-tab { padding: 9px 12px; background: transparent; border: none; color: var(--muted); cursor: pointer; font-family: inherit; font-size: 12px; font-weight: 500; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+  .modal-tab:hover { color: var(--fg); }
+  .modal-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .modal-body { flex: 1; overflow-y: auto; padding: 16px 20px; }
+  .modal-footer { display: flex; justify-content: space-between; align-items: center; padding: 12px 20px; border-top: 1px solid var(--border); }
+  .setting-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border); gap: 16px; }
+  .setting-row:last-child { border-bottom: none; }
+  .setting-label { font-size: 13px; color: var(--fg); font-weight: 500; }
+  .setting-desc { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .shortcut-input { font-family: 'JetBrains Mono', monospace; font-size: 12px; background: var(--bg-2); border: 1px solid var(--border-light); color: var(--fg); border-radius: 6px; padding: 6px 10px; cursor: pointer; min-width: 120px; text-align: center; outline: none; }
+  .shortcut-input.recording { border-color: var(--accent); background: rgba(45, 156, 255, 0.12); color: var(--accent); animation: pulse 1s infinite; }
+  .text-input, .select-input { padding: 6px 10px; background: var(--bg-2); border: 1px solid var(--border-light); color: var(--fg); border-radius: 6px; font-family: 'JetBrains Mono', monospace; font-size: 12px; outline: none; }
+  .toggle { position: relative; display: inline-block; width: 40px; height: 22px; }
+  .toggle input { opacity: 0; width: 0; height: 0; }
+  .toggle-slider { position: absolute; cursor: pointer; inset: 0; background: var(--bg-3); border: 1px solid var(--border-light); border-radius: 22px; transition: 0.2s; }
+  .toggle-slider::before { content: ''; position: absolute; width: 14px; height: 14px; left: 3px; top: 50%; transform: translateY(-50%); background: var(--muted); border-radius: 50%; transition: 0.2s; }
+  .toggle input:checked + .toggle-slider { background: var(--accent); border-color: var(--accent); }
+  .toggle input:checked + .toggle-slider::before { transform: translate(18px, -50%); background: #fff; }
+  .history-panel { position: absolute; top: 60px; left: 190px; width: 280px; background: var(--panel); border: 1px solid var(--border-light); border-radius: 10px; box-shadow: 0 10px 40px rgba(0,0,0,0.5); z-index: 50; display: none; flex-direction: column; max-height: 380px; }
+  .history-panel.show { display: flex; animation: slideUp 0.2s; }
+  .history-header { padding: 12px 14px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+  .history-list { overflow-y: auto; padding: 6px; }
+  .history-item { padding: 8px 10px; border-radius: 5px; cursor: pointer; display: flex; align-items: center; gap: 8px; font-size: 11px; margin-bottom: 3px; }
+  .history-item:hover { background: var(--bg-3); }
+  .history-item.active { background: var(--bg-3); border-left: 3px solid var(--accent); }
+  .floating-prompt { position: fixed; top: 65px; left: 50%; transform: translateX(-50%); background: var(--panel-2); border: 1px solid var(--border-light); padding: 8px 16px; border-radius: 8px; box-shadow: 0 8px 25px rgba(0,0,0,0.6); z-index: 2000; display: flex; gap: 10px; align-items: center; font-size: 13px; }
+  .tutorial-overlay { position: fixed; inset: 0; z-index: 500; display: none; pointer-events: none; }
+  .tutorial-overlay.show { display: block; }
+  .tutorial-mask { position: absolute; inset: 0; background: rgba(0,0,0,0.85); pointer-events: none; }
+  .tutorial-card { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: var(--panel); border: 1px solid var(--accent); border-radius: 12px; padding: 24px; width: 340px; box-shadow: 0 10px 40px rgba(0,0,0,0.8); pointer-events: auto; z-index: 502; text-align: center; }
+  .tutorial-icon { width: 40px; height: 40px; margin: 0 auto 12px; background: linear-gradient(135deg, var(--accent), var(--accent-2)); border-radius: 10px; display: grid; place-items: center; font-size: 18px; color: #fff; }
+  .tutorial-card h2 { font-size: 18px; margin: 0 0 8px; }
+  .tutorial-card p { color: var(--muted); line-height: 1.5; margin-bottom: 16px; font-size: 13px; }
+  .tutorial-ref { width: 100%; height: 120px; background: #fff; border-radius: 6px; margin-bottom: 16px; display: grid; place-items: center; }
+  .tutorial-actions { display: flex; gap: 8px; justify-content: center; margin-top: 10px; }
+  .tutorial-levels { display: flex; gap: 8px; justify-content: center; margin-bottom: 16px; }
+  .level-btn { padding: 6px 12px; background: var(--bg-2); border: 1px solid var(--border); color: var(--muted); border-radius: 6px; cursor: pointer; font-family: inherit; font-size: 12px; font-weight: 600; }
+  .level-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  
+  .tutorial-overlay.draw-phase .tutorial-mask {
+    background: transparent;
+  }
+  
+  .tutorial-card.drawing-mode {
+    top: auto !important;
+    bottom: 20px !important;
+    left: 20px !important;
+    transform: none !important;
+    width: 260px;
+    text-align: left;
+    padding: 16px;
+    cursor: move;
+  }
+  .tutorial-card.drawing-mode .tutorial-icon { margin: 0 0 10px 0; cursor: move; }
+  .tutorial-card.drawing-mode h2 { text-align: left; font-size: 15px; }
+  .tutorial-card.drawing-mode p { text-align: left; font-size: 12px; margin-bottom: 12px; }
+  .tutorial-card.drawing-mode .tutorial-ref { width: 100%; height: 80px; margin-bottom: 12px; }
+  .tutorial-card.drawing-mode .tutorial-actions { justify-content: flex-start; }
+  
+  .tutorial-ref canvas { width: 100% !important; height: 100% !important; object-fit: contain; }
+
+  .toast-container { position: fixed; bottom: 40px; left: 50%; transform: translateX(-50%); z-index: 200; display: flex; flex-direction: column; gap: 6px; align-items: center; pointer-events: none; }
+  .toast { background: var(--panel-2); border: 1px solid var(--border-light); color: var(--fg); padding: 8px 16px; border-radius: 8px; font-size: 12px; box-shadow: 0 8px 25px rgba(0,0,0,0.5); animation: toastIn 0.3s, toastOut 0.3s 2.5s forwards; display: flex; align-items: center; gap: 8px; }
+  .toast i { color: var(--accent); font-size: 11px; }
+  @keyframes toastIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes toastOut { to { opacity: 0; transform: translateY(20px); } }
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--border-light); }
+  .text-input-overlay { position: absolute; background: rgba(255,255,255,0.96); color: #000; border: 2px dashed var(--accent); padding: 4px 8px; font-family: 'Space Grotesk', sans-serif; font-weight: 700; outline: none; z-index: 50; min-width: 100px; border-radius: 3px; box-shadow: 0 4px 14px rgba(0,0,0,0.3); }
+  .lasso-canvas { position: absolute; inset: 0; z-index: 150; pointer-events: auto; cursor: crosshair; }
+  #dynamic-tooltip { position: fixed; width: 200px; background: var(--panel-2); border: 1px solid var(--border-light); padding: 8px 10px; border-radius: 6px; font-size: 11px; color: var(--fg); z-index: 9999; pointer-events: none; box-shadow: 0 8px 25px rgba(0,0,0,0.5); line-height: 1.5; opacity: 0; transition: opacity 0.2s; transform: translateY(4px); }
+  .tooltip-title { font-weight: 700; color: var(--accent); margin-bottom: 3px; display: block; font-size: 12px; }
+  .tooltip-tip { margin-top: 5px; color: var(--accent-2); font-style: italic; display: block; border-top: 1px solid var(--border); padding-top: 5px; font-size: 10px; }
+</style>
+</head>
+<body>
+
+<!-- Home Screen -->
+<div class="home-screen" id="homeScreen">
+  <div class="home-logo">N</div>
+  <h1 class="home-title">Natey's Studio</h1>
+  <p class="home-subtitle">A layer-based creative canvas.</p>
+  <div class="home-tabs">
+    <button class="home-tab active" data-tab="new">New Project</button>
+    <button class="home-tab" data-tab="templates">Templates</button>
+    <button class="home-tab" data-tab="recent">Recent Projects</button>
+  </div>
+  <div class="home-content" id="homeContentNew">
+    <div class="home-section-title"><i class="fas fa-sliders"></i> Custom Size</div>
+    <div class="custom-card">
+      <div class="size-row">
+        <div class="size-input-group"><label>Width</label><input type="number" class="size-input" id="homeWidth" value="1200" min="1"></div>
+        <div class="size-input-group"><label>Height</label><input type="number" class="size-input" id="homeHeight" value="800" min="1"></div>
+        <div class="size-input-group" style="max-width: 100px;"><label>Unit</label><select class="unit-select" id="unitSelect"><option value="px">px</option><option value="cm">cm</option><option value="in">in</option></select></div>
+      </div>
+      <div class="home-section-title">Quick Sizes</div>
+      <div class="quick-sizes">
+        <button class="quick-size-btn" data-w="1080" data-h="1080">Instagram Post</button>
+        <button class="quick-size-btn" data-w="1080" data-h="1920">Insta Story / TikTok</button>
+        <button class="quick-size-btn" data-w="1280" data-h="720">YT Thumbnail</button>
+        <button class="quick-size-btn" data-w="1080" data-h="1920">YT Shorts</button>
+        <button class="quick-size-btn" data-w="2560" data-h="1440">YT Banner</button>
+        <button class="quick-size-btn" data-w="794" data-h="1123">A4 Paper</button>
+        <button class="quick-size-btn" data-w="816" data-h="1056">Letter</button>
+        <button class="quick-size-btn" data-w="1920" data-h="1080">Landscape</button>
+      </div>
+      <div class="home-section-title" style="margin-top: 16px;">Background</div>
+      <div class="bg-options">
+        <div class="bg-option bg-transparent active" data-bg="transparent">Transparent</div>
+        <div class="bg-option bg-white" data-bg="#ffffff">White</div>
+        <div class="bg-option bg-black" data-bg="#000000">Black</div>
+      </div>
+      <button class="start-btn" id="startProjectBtn"><i class="fas fa-rocket"></i> Create Project</button>
+      <button class="btn" id="importImageBtn" style="width: 100%; margin-top: 12px; border-style: dashed; border-color: var(--border-light);"><i class="fas fa-image"></i> Start from Image</button>
+    </div>
+  </div>
+  <div class="home-content hidden" id="homeContentTemplates">
+    <div class="home-section-title"><i class="fas fa-layer-group"></i> Pre-made Projects</div>
+    <div class="templates-grid" id="templatesGrid"></div>
+  </div>
+  <div class="home-content hidden" id="homeContentRecent">
+    <div class="home-section-title"><i class="fas fa-clock-rotate-left"></i> Recent Projects</div>
+    <div class="recent-grid" id="recentGrid"></div>
+  </div>
+</div>
+
+<!-- Main App -->
+<div class="app" id="mainApp" style="display: none;">
+  <header class="top-bar">
+    <div class="brand" id="homeBtn">
+      <div class="logo">N</div>
+      <div class="brand-text"><h1>Natey's Studio</h1><div class="subtitle">Creative Canvas</div></div>
+    </div>
+    <div class="top-group">
+      <button class="btn" id="newBtn"><i class="fas fa-file"></i> New</button>
+      <button class="btn" id="resizeBtn"><i class="fas fa-expand-arrows-alt"></i> Resize</button>
+    </div>
+    <div class="top-group">
+      <button class="btn" id="undoBtn"><i class="fas fa-rotate-left"></i><kbd id="undoKbd">Ctrl+Z</kbd></button>
+      <button class="btn" id="redoBtn"><i class="fas fa-rotate-right"></i><kbd id="redoKbd">Ctrl+X</kbd></button>
+      <button class="btn" id="historyBtn"><i class="fas fa-clock-rotate-left"></i></button>
+    </div>
+    <div class="top-group">
+      <button class="btn primary" id="exportPngBtn"><i class="fas fa-image"></i> PNG</button>
+      <button class="btn" id="saveBtn"><i class="fas fa-save"></i> Save</button>
+      <button class="btn" id="exportProjBtn"><i class="fas fa-file-arrow-down"></i> Export</button>
+      <button class="btn" id="importProjBtn"><i class="fas fa-file-arrow-up"></i> Import</button>
+    </div>
+    <div class="top-group">
+      <button class="btn" id="mirrorBtn"><i class="fas fa-arrows-left-right"></i> Mirror</button>
+      <button class="btn" id="splitBtn"><i class="fas fa-table-columns"></i> Split</button>
+    </div>
+    <div class="top-group">
+      <button class="btn icon-only" id="zoomOutBtn"><i class="fas fa-minus"></i></button>
+      <span class="zoom-display" id="zoomDisplay">100%</span>
+      <button class="btn icon-only" id="zoomInBtn"><i class="fas fa-plus"></i></button>
+      <button class="btn" id="zoomFitBtn"><i class="fas fa-expand"></i> Fit</button>
+    </div>
+    <div class="spacer"></div>
+    <div class="top-group">
+      <button class="btn" id="tutorialBtn"><i class="fas fa-graduation-cap"></i> Tutorial</button>
+      <button class="btn" id="settingsBtn"><i class="fas fa-gear"></i></button>
+    </div>
+  </header>
+  <div class="warning-banner" id="mirrorWarning"><i class="fas fa-exclamation-triangle"></i> Mirror Mode Activated</div>
+  <div class="main-content">
+    <aside class="left-sidebar">
+      <div class="sidebar-header">Tools</div>
+      <div class="tools-grid" id="toolsGrid"></div>
+    </aside>
+    <section class="canvas-area" id="canvasArea">
+      <div class="canvas-stack" id="canvasStack"></div>
+      <div class="canvas-stack" id="splitStack" style="display: none;"></div>
+    </section>
+    <aside class="right-sidebar">
+      <div class="sidebar-section" id="contextProps" style="display: none;">
+        <div class="section-title">Properties</div>
+        <div id="propsContent"></div>
+      </div>
+      <div class="sidebar-section">
+        <div class="section-title">Color & Background</div>
+        <div class="color-row">
+          <div class="color-preview"><div class="color-preview-inner" id="colorPreview" style="background: #000000;"></div></div>
+          <div class="color-info">
+            <input type="text" class="color-hex" id="colorHex" value="#000000" maxlength="7">
+            <input type="color" id="colorPicker" value="#000000">
+          </div>
+        </div>
+        <div class="swatches" id="swatches"></div>
+        <div style="margin-top: 10px; font-size: 10px; color: var(--muted);">Canvas Background:</div>
+        <input type="color" id="canvasBgColor" value="#ffffff" style="margin-top: 4px;">
+      </div>
+      <div class="sidebar-section">
+        <div class="section-title">Brush Settings</div>
+        <div class="slider-row"><div class="slider-label">Size <strong id="sizeValue">10px</strong></div><input type="range" id="brushSize" min="1" max="120" value="10"></div>
+        <div class="slider-row"><div class="slider-label">Opacity <strong id="opacityValue">100%</strong></div><input type="range" id="brushOpacity" min="1" max="100" value="100"></div>
+        <div class="slider-row"><div class="slider-label">Hardness <strong id="hardnessValue">80%</strong></div><input type="range" id="brushHardness" min="0" max="100" value="80"></div>
+      </div>
+      <div class="sidebar-section">
+        <div class="section-title">Layers</div>
+        <div class="layer-actions">
+          <button class="btn" id="addLayerBtn"><i class="fas fa-plus"></i> Layer</button>
+          <button class="btn" id="addWhiteLayerBtn"><i class="fas fa-square"></i> White BG</button>
+          <button class="btn" id="dupLayerBtn"><i class="fas fa-clone"></i> Dup</button>
+          <button class="btn" id="delLayerBtn"><i class="fas fa-trash"></i> Del</button>
+          <button class="btn" id="importLayerBtn"><i class="fas fa-image"></i> Img</button>
+          <button class="btn" id="magicLayerBtn"><i class="fas fa-wand-magic-sparkles"></i> Cut</button>
+        </div>
+        <div class="slider-row" style="margin-bottom: 6px;"><div class="slider-label">Layer Opacity <strong id="layerOpacityValue">100%</strong></div><input type="range" id="layerOpacity" min="0" max="100" value="100"></div>
+        <div class="layers-list" id="layersList"></div>
+      </div>
+    </aside>
+  </div>
+  <div class="status-bar">
+    <span>Tool: <strong id="statusTool">Brush</strong></span>
+    <span>Size: <strong id="statusSize">10</strong></span>
+    <span>Color: <strong id="statusColor">#000000</strong></span>
+    <span>Layer: <strong id="statusLayer">Background</strong></span>
+    <span style="margin-left: auto;">Pos: <strong id="statusPos">0, 0</strong></span>
+    <span>Canvas: <strong id="statusCanvas">1200×800</strong></span>
+  </div>
+</div>
+
+<div id="dynamic-tooltip"></div>
+
+<div class="modal-backdrop" id="settingsModal">
+  <div class="modal">
+    <div class="modal-header"><h2>Settings</h2><button class="modal-close" id="closeSettingsBtn"><i class="fas fa-times"></i></button></div>
+    <div class="modal-tabs">
+      <button class="modal-tab active" data-tab="shortcuts">Shortcuts</button>
+      <button class="modal-tab" data-tab="canvas">Canvas</button>
+      <button class="modal-tab" data-tab="appearance">Appearance</button>
+      <button class="modal-tab" data-tab="storage">Storage</button>
+    </div>
+    <div class="modal-body" id="settingsBody"></div>
+    <div class="modal-footer"><button class="btn" id="resetSettingsBtn"><i class="fas fa-rotate-left"></i> Reset Defaults</button><button class="btn primary" id="saveSettingsBtn"><i class="fas fa-check"></i> Save & Close</button></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="resizeModal">
+  <div class="modal" style="width: 420px;">
+    <div class="modal-header"><h2>Resize Canvas</h2><button class="modal-close" id="closeResizeBtn"><i class="fas fa-times"></i></button></div>
+    <div class="modal-body">
+      <div class="setting-row"><div class="setting-label">New Width</div><input type="number" id="resizeWidth" class="text-input" value="1200" min="1" style="width: 120px;"></div>
+      <div class="setting-row"><div class="setting-label">New Height</div><input type="number" id="resizeHeight" class="text-input" value="800" min="1" style="width: 120px;"></div>
+    </div>
+    <div class="modal-footer"><button class="btn" id="cancelResizeBtn">Cancel</button><button class="btn primary" id="applyResizeBtn">Apply Resize</button></div>
+  </div>
+</div>
+
+<div class="history-panel" id="historyPanel">
+  <div class="history-header"><h3 style="margin:0; font-size:13px;">Version History</h3><button class="modal-close" style="width:22px; height:22px;" id="closeHistoryBtn"><i class="fas fa-times"></i></button></div>
+  <div class="history-list" id="historyList"></div>
+</div>
+
+<div class="tutorial-overlay" id="tutorialOverlay">
+  <div class="tutorial-mask" id="tutorialMask"></div>
+  <div class="tutorial-card" id="tutorialCard">
+    <div class="tutorial-icon" id="tutorialIcon"><i class="fas fa-graduation-cap"></i></div>
+    <h2 id="tutorialTitle">Interactive Drawing Course</h2>
+    <p id="tutorialText">Learn to use the studio by drawing real things! Choose a level to begin.</p>
+    <div class="tutorial-levels" id="tutorialLevels">
+      <button class="level-btn active" data-level="basic">Basic</button>
+      <button class="level-btn" data-level="pro">Professional</button>
+      <button class="level-btn" data-level="expert">Expert</button>
+    </div>
+    <div class="tutorial-ref" id="tutorialRef"></div>
+    <div class="tutorial-actions" id="tutorialActions">
+      <button class="btn" id="skipTutorialBtn">Skip</button>
+      <button class="btn primary" id="nextTutorialBtn">Start</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+// ============================================================
+// NATEY'S STUDIO
+// ============================================================
+
+const TOOLS = [
+  { id: 'select', name: 'Select', icon: 'fa-arrow-pointer', key: 'V', desc: 'Select, move, and scale objects.', tip: 'Drag a box to select multiple.' },
+  { id: 'brush', name: 'Brush', icon: 'fa-paintbrush', key: 'B', desc: 'Paint smooth, soft strokes.', tip: 'Lower hardness for watercolor.' },
+  { id: 'marker', name: 'Marker', icon: 'fa-marker', key: 'M', desc: 'Paint solid, flat strokes.', tip: 'Great for highlighting.' },
+  { id: 'pencil', name: 'Pencil', icon: 'fa-pencil', key: 'P', desc: 'Draw sharp, crisp lines.', tip: 'Perfect for line art.' },
+  { id: 'crayon', name: 'Crayon', icon: 'fa-highlighter', key: 'N', desc: 'Textured, waxy strokes.', tip: 'Overlaps create darker areas.' },
+  { id: 'watercolor', name: 'Watercolor', icon: 'fa-droplet', key: 'W', desc: 'Translucent, flowing color.', tip: 'Low opacity, build up slowly.' },
+  { id: 'sketch', name: 'Sketch', icon: 'fa-pencil-ruler', key: 'K', desc: 'Textured sketch lines.', tip: 'Move fast for light sketch.' },
+  { id: 'calligraphy', name: 'Calligraphy', icon: 'fa-feather', key: 'C', desc: 'Angle-based flowing strokes.', tip: 'Change direction for thickness.' },
+  { id: 'eraser', name: 'Eraser', icon: 'fa-eraser', key: 'E', desc: 'Erase parts of current layer.', tip: 'Works on transparent layers.' },
+  { id: 'fill', name: 'Fill', icon: 'fa-fill-drip', key: 'G', desc: 'Flood-fill an area.', tip: 'Click inside a closed shape.' },
+  { id: 'eyedropper', name: 'Picker', icon: 'fa-eye-dropper', key: 'I', desc: 'Sample a color.', tip: 'Click anywhere to grab color.' },
+  { id: 'line', name: 'Line', icon: 'fa-minus', key: 'L', desc: 'Draw straight vector lines.', tip: 'Hold Shift for perfect lines.' },
+  { id: 'rectangle', name: 'Rectangle', icon: 'fa-square', key: 'R', desc: 'Draw vector rectangles.', tip: 'Hold Shift for squares.' },
+  { id: 'ellipse', name: 'Ellipse', icon: 'fa-circle', key: 'O', desc: 'Draw vector circles.', tip: 'Hold Shift for circles.' },
+  { id: 'text', name: 'Text', icon: 'fa-font', key: 'T', desc: 'Add text boxes.', tip: 'Press Enter to commit.' },
+  { id: 'blur', name: 'Blur', icon: 'fa-droplet', key: 'U', desc: 'Blur areas of canvas.', tip: 'Click and drag to blur.' },
+  { id: 'magic', name: 'Magic Cut', icon: 'fa-wand-magic-sparkles', key: 'X', desc: 'Remove background colors.', tip: 'Click color to make transparent.' },
+  { id: 'hand', name: 'Pan', icon: 'fa-hand', key: 'H', desc: 'Move around canvas.', tip: 'Hold Spacebar to pan.' }
+];
+
+const TEMPLATES = [
+  { name: 'Abstract Poster', icon: 'fa-shapes', w: 1080, h: 1350, bg: '#1a1a2e', objects: [
+    { type: 'rect', x: 100, y: 100, w: 880, h: 1150, color: '#16213e', strokeWidth: 0, fill: true },
+    { type: 'ellipse', x: 400, y: 400, w: 300, h: 300, color: '#e94560', strokeWidth: 0, fill: true },
+    { type: 'ellipse', x: 200, y: 600, w: 400, h: 400, color: '#0f3460', strokeWidth: 0, fill: true },
+    { type: 'text', x: 150, y: 150, text: 'MODERN', fontSize: 120, color: '#e94560', font: 'Playfair Display', strokeWidth: 0, fill: true },
+    { type: 'text', x: 150, y: 280, text: 'ART', fontSize: 120, color: '#fff', font: 'Playfair Display', strokeWidth: 0, fill: true }
+  ]},
+  { name: 'Social Banner', icon: 'fa-image', w: 1500, h: 500, bg: '#fff', objects: [
+    { type: 'rect', x: 50, y: 50, w: 1400, h: 400, color: '#2d9cff', strokeWidth: 0, fill: true },
+    { type: 'rect', x: 0, y: 400, w: 1500, h: 100, color: '#1a85e6', strokeWidth: 0, fill: true },
+    { type: 'text', x: 100, y: 150, text: 'Check out my page!', fontSize: 80, color: '#fff', font: 'Poppins', strokeWidth: 0, fill: true },
+    { type: 'text', x: 100, y: 280, text: '@username', fontSize: 40, color: '#e6f0fa', font: 'JetBrains Mono', strokeWidth: 0, fill: true }
+  ]},
+  { name: 'Minimal Logo', icon: 'fa-pen-nib', w: 1000, h: 1000, bg: '#fff', objects: [
+    { type: 'ellipse', x: 300, y: 300, w: 400, h: 400, color: '#000', strokeWidth: 8, fill: false },
+    { type: 'text', x: 350, y: 450, text: 'LOGO', fontSize: 80, color: '#000', font: 'Space Grotesk', strokeWidth: 0, fill: true }
+  ]},
+  { name: 'Presentation', icon: 'fa-display', w: 1920, h: 1080, bg: '#f0f0f0', objects: [
+    { type: 'rect', x: 0, y: 0, w: 1920, h: 200, color: '#2d9cff', strokeWidth: 0, fill: true },
+    { type: 'text', x: 100, y: 60, text: 'Title Slide', fontSize: 100, color: '#fff', font: 'Poppins', strokeWidth: 0, fill: true },
+    { type: 'text', x: 100, y: 900, text: 'Subtitle here', fontSize: 40, color: '#333', font: 'Space Grotesk', strokeWidth: 0, fill: true }
+  ]},
+  { name: 'Business Card', icon: 'fa-id-card', w: 1050, h: 600, bg: '#fff', objects: [
+    { type: 'rect', x: 0, y: 0, w: 1050, h: 600, color: '#fff', strokeWidth: 0, fill: true },
+    { type: 'rect', x: 0, y: 0, w: 50, h: 600, color: '#000', strokeWidth: 0, fill: true },
+    { type: 'text', x: 100, y: 200, text: 'John Doe', fontSize: 60, color: '#000', font: 'Playfair Display', strokeWidth: 0, fill: true },
+    { type: 'text', x: 100, y: 300, text: 'Creative Director', fontSize: 30, color: '#888', font: 'Space Grotesk', strokeWidth: 0, fill: true }
+  ]}
+];
+
+const DEFAULT_SHORTCUTS = {
+  undo: 'Ctrl+Z', redo: 'Ctrl+X', newCanvas: 'Ctrl+N', export: 'Ctrl+S',
+  clear: 'Backspace', zoomIn: 'Ctrl+=', zoomOut: 'Ctrl+-',
+  select: 'V', brush: 'B', marker: 'M', pencil: 'P', sketch: 'K', calligraphy: 'C', 
+  eraser: 'E', fill: 'G', eyedropper: 'I', line: 'L', rectangle: 'R', ellipse: 'O',
+  text: 'T', blur: 'U', magic: 'X', hand: 'H', crayon: 'N', watercolor: 'W'
+};
+const SWATCH_COLORS = ['#000000', '#ffffff', '#ff3b30', '#ff9500', '#ffcc00', '#34c759', '#00c7be', '#30b0ff', '#007aff', '#5856d6', '#af52de', '#ff2d55', '#a2845e', '#8e8e93', '#48484a', '#1c1c1e'];
+let FONTS = ['Space Grotesk', 'JetBrains Mono', 'Poppins', 'Dancing Script', 'Playfair Display'];
+
+const DPI = 96;
+let CANVAS_WIDTH = 1200, CANVAS_HEIGHT = 800;
+let settings = loadSettings();
+let layers = [], activeLayerIndex = 0;
+let currentTool = 'brush', currentColor = '#000000', canvasBgColor = '#ffffff';
+let brushSize = 10, brushOpacity = 1.0, brushHardness = 0.8;
+let zoom = 1, panX = 0, panY = 0;
+let currentProjectId = null;
+let mirrorMode = false, splitMode = false;
+let isDrawing = false, isPanning = false, isDraggingObject = false, isResizingObject = false, isMarqueeSelecting = false;
+let lastX = 0, lastY = 0, panStartX = 0, panStartY = 0;
+let currentPath = null, shapeStart = null, beforeStrokeImageData = null;
+let selectedObjects = [], dragOffsetX = 0, dragOffsetY = 0, resizeStartBounds = null, marqueeStart = null;
+let history = [], historyIndex = -1;
+const HISTORY_MAX = 30;
+let spaceDown = false;
+let chromaKeyMode = false, chromaKeyTarget = null;
+let outlineMode = false, outlineTarget = null, outlinePoints = [], lassoCanvas = null;
+
+const blurCanvas = document.createElement('canvas');
+const blurCtx = blurCanvas.getContext('2d');
+const DB_NAME = 'NateysStudioDB', STORE_NAME = 'projects';
+let dbInstance = null, dbAvailable = true;
+
+let tutorialLevel = 'basic', tutorialStep = 0, tutorialActive = false, tutorialStartObjCount = 0;
+
+function openDB() {
+  return new Promise((resolve, reject) => {
+    if (!window.indexedDB) { dbAvailable = false; return reject(new Error("IndexedDB not supported")); }
+    if (dbInstance) return resolve(dbInstance);
+    try {
+      const request = indexedDB.open(DB_NAME, 1);
+      request.onupgradeneeded = (e) => { const db = e.target.result; if (!db.objectStoreNames.contains(STORE_NAME)) db.createObjectStore(STORE_NAME, { keyPath: 'id' }); };
+      request.onsuccess = (e) => { dbInstance = e.target.result; resolve(dbInstance); };
+      request.onerror = (e) => { dbAvailable = false; reject(e.target.error); };
+    } catch (err) { dbAvailable = false; reject(err); }
+  });
+}
+async function saveProjectToIDB(project) {
+  if (!dbAvailable) throw new Error("DB Unavailable");
+  const db = await openDB();
+  return new Promise((resolve, reject) => { const tx = db.transaction(STORE_NAME, 'readwrite'); tx.objectStore(STORE_NAME).put(project); tx.oncomplete = () => resolve(); tx.onerror = (e) => reject(e.target.error); tx.onabort = (e) => reject(e.target.error); });
+}
+async function getAllProjectsFromIDB() { if (!dbAvailable) return []; const db = await openDB(); return new Promise((resolve, reject) => { const req = db.transaction(STORE_NAME, 'readonly').objectStore(STORE_NAME).getAll(); req.onsuccess = (e) => resolve(e.target.result); req.onerror = (e) => reject(e.target.error); }); }
+async function deleteProjectFromIDB(id) { if (!dbAvailable) return; const db = await openDB(); return new Promise((resolve, reject) => { const tx = db.transaction(STORE_NAME, 'readwrite'); tx.objectStore(STORE_NAME).delete(id); tx.oncomplete = () => resolve(); tx.onerror = (e) => reject(e.target.error); }); }
+async function clearAllProjectsFromIDB() { if (!dbAvailable) return; const db = await openDB(); return new Promise((resolve, reject) => { const tx = db.transaction(STORE_NAME, 'readwrite'); tx.objectStore(STORE_NAME).clear(); tx.oncomplete = () => resolve(); tx.onerror = (e) => reject(e.target.error); }); }
+
+function showFloatingPrompt(message, buttons) {
+  return new Promise(resolve => {
+    const el = document.createElement('div'); el.className = 'floating-prompt'; el.innerHTML = `<span>${message}</span>`;
+    buttons.forEach(b => { const btn = document.createElement('button'); btn.className = `btn ${b.primary ? 'primary' : ''} ${b.danger ? 'danger' : ''}`; btn.innerText = b.text; btn.onclick = () => { el.remove(); resolve(b.value); }; el.appendChild(btn); });
+    document.body.appendChild(el);
+  });
+}
+
+function loadSettings() { try { const s = JSON.parse(localStorage.getItem('nateys-settings')); if (s) return { shortcuts: { ...DEFAULT_SHORTCUTS, ...s.shortcuts }, appearance: { accent: s.appearance?.accent || '#2d9cff', askDownloadLocation: s.appearance?.askDownloadLocation || false } }; } catch (e) {} return { shortcuts: { ...DEFAULT_SHORTCUTS }, appearance: { accent: '#2d9cff', askDownloadLocation: false } }; }
+function saveSettings() { localStorage.setItem('nateys-settings', JSON.stringify(settings)); applySettings(); }
+function applySettings() { document.documentElement.style.setProperty('--accent', settings.appearance.accent); const rgb = hexToRgb(settings.appearance.accent); document.documentElement.style.setProperty('--accent-glow', `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.4)`); document.getElementById('undoKbd').textContent = settings.shortcuts.undo; document.getElementById('redoKbd').textContent = settings.shortcuts.redo; }
+
+class Layer {
+  constructor(name, width, height, fill = null) { this.id = 'L' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); this.name = name; this.canvas = document.createElement('canvas'); this.canvas.width = width; this.canvas.height = height; this.canvas.className = 'layer-canvas'; this.ctx = this.canvas.getContext('2d', { willReadFrequently: true }); if (fill) { this.ctx.fillStyle = fill; this.ctx.fillRect(0, 0, width, height); } this.visible = true; this.opacity = 1.0; this.thumbnail = null; }
+  updateThumbnail() { const thumb = document.createElement('canvas'); thumb.width = 48; thumb.height = 48; const tctx = thumb.getContext('2d'); const ratio = Math.min(thumb.width / this.canvas.width, thumb.height / this.canvas.height); const w = this.canvas.width * ratio, h = this.canvas.height * ratio; tctx.drawImage(this.canvas, (thumb.width - w) / 2, (thumb.height - h) / 2, w, h); this.thumbnail = thumb.toDataURL(); }
+}
+
+class CanvasObject {
+  constructor(type, props) { this.id = 'O' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); this.type = type; this.props = props; if (type === 'path') this.props.points = props.points || []; if (type === 'image') { this.canvas = document.createElement('canvas'); this.canvas.width = props.w; this.canvas.height = props.h; this.ctx = this.canvas.getContext('2d'); } }
+  draw(ctx) {
+    ctx.save(); ctx.globalAlpha = this.props.opacity || 1.0; ctx.strokeStyle = this.props.color; ctx.fillStyle = this.props.color; ctx.lineWidth = this.props.strokeWidth !== undefined ? this.props.strokeWidth : 2; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    if (this.type === 'rect') { const sw = this.props.strokeWidth || 0; if (this.props.fill) ctx.fillRect(this.props.x, this.props.y, this.props.w, this.props.h); if (sw > 0) ctx.strokeRect(this.props.x - sw/2, this.props.y - sw/2, this.props.w + sw, this.props.h + sw); }
+    else if (this.type === 'ellipse') { const sw = this.props.strokeWidth || 0; const cx = this.props.x + this.props.w / 2, cy = this.props.y + this.props.h / 2; if (this.props.fill) { ctx.beginPath(); ctx.ellipse(cx, cy, Math.max(0.1, this.props.w / 2), Math.max(0.1, this.props.h / 2), 0, 0, Math.PI * 2); ctx.fill(); } if (sw > 0) { ctx.beginPath(); ctx.ellipse(cx, cy, Math.max(0.1, (this.props.w + sw) / 2), Math.max(0.1, (this.props.h + sw) / 2), 0, 0, Math.PI * 2); ctx.stroke(); } }
+    else if (this.type === 'line') { ctx.beginPath(); ctx.moveTo(this.props.x, this.props.y); ctx.lineTo(this.props.x + this.props.w, this.props.y + this.props.h); ctx.stroke(); }
+    else if (this.type === 'text') { ctx.font = `${this.props.weight || 'bold'} ${this.props.fontSize}px ${this.props.font || 'Space Grotesk'}, sans-serif`; ctx.textBaseline = 'top'; if (this.props.fill) ctx.fillText(this.props.text, this.props.x, this.props.y); if (this.props.strokeWidth > 0) ctx.strokeText(this.props.text, this.props.x, this.props.y); }
+    else if (this.type === 'path') {
+      const points = this.props.points; if (points.length < 2) { ctx.restore(); return; }
+      if (this.props.toolType === 'sketch') { ctx.globalAlpha = (this.props.opacity || 1.0) * 0.4; for (let i = 1; i < points.length; i++) { for(let j=0; j<3; j++) { ctx.beginPath(); ctx.moveTo(points[i-1].x + (Math.random()*2-1), points[i-1].y + (Math.random()*2-1)); ctx.lineTo(points[i].x + (Math.random()*2-1), points[i].y + (Math.random()*2-1)); ctx.stroke(); } } }
+      else if (this.props.toolType === 'calligraphy') { for (let i = 1; i < points.length; i++) { const dx = points[i].x - points[i-1].x, dy = points[i].y - points[i-1].y, speed = Math.sqrt(dx*dx + dy*dy), width = Math.max(1, this.props.strokeWidth * (1 - Math.min(speed / 20, 0.8))); ctx.lineWidth = width; ctx.beginPath(); ctx.moveTo(points[i-1].x, points[i-1].y); ctx.lineTo(points[i].x, points[i].y); ctx.stroke(); } }
+      else if (this.props.toolType === 'crayon') { ctx.globalAlpha = (this.props.opacity || 1.0) * 0.6; for (let i = 1; i < points.length; i++) { ctx.beginPath(); ctx.moveTo(points[i-1].x + Math.random()*4-2, points[i-1].y + Math.random()*4-2); ctx.lineTo(points[i].x + Math.random()*4-2, points[i].y + Math.random()*4-2); ctx.stroke(); } }
+      else if (this.props.toolType === 'watercolor') { ctx.globalAlpha = (this.props.opacity || 1.0) * 0.1; ctx.filter = 'blur(2px)'; ctx.beginPath(); ctx.moveTo(points[0].x, points[0].y); for (let i = 1; i < points.length; i++) ctx.lineTo(points[i].x, points[i].y); ctx.stroke(); ctx.filter = 'none'; }
+      else { ctx.beginPath(); ctx.moveTo(points[0].x, points[0].y); for (let i = 1; i < points.length; i++) ctx.lineTo(points[i].x, points[i].y); if (this.props.toolType === 'brush') { if (this.props.hardness < 1) { ctx.shadowColor = this.props.color; ctx.shadowBlur = this.props.strokeWidth * (1 - this.props.hardness) * 0.6; } } else if (this.props.toolType === 'marker') { ctx.globalAlpha = (this.props.opacity || 1.0) * 0.6; } else if (this.props.toolType === 'pencil') { ctx.lineWidth = Math.max(1, (this.props.strokeWidth || 2) * 0.5); ctx.globalAlpha = (this.props.opacity || 1.0) * 0.8; } ctx.stroke(); ctx.shadowBlur = 0; }
+    }
+    else if (this.type === 'image' && this.canvas) { ctx.drawImage(this.canvas, this.props.x, this.props.y, this.props.w, this.props.h); const sw = this.props.strokeWidth || 0; if (sw > 0) ctx.strokeRect(this.props.x - sw/2, this.props.y - sw/2, this.props.w + sw, this.props.h + sw); }
+    ctx.restore();
+  }
+  getBounds() { if (this.type === 'line') { return { x: Math.min(this.props.x, this.props.x + this.props.w), y: Math.min(this.props.y, this.props.y + this.props.h), w: Math.abs(this.props.w), h: Math.abs(this.props.h) }; } if (this.type === 'text') { const tempCtx = document.createElement('canvas').getContext('2d'); tempCtx.font = `bold ${this.props.fontSize}px ${this.props.font || 'Space Grotesk'}, sans-serif`; const metrics = tempCtx.measureText(this.props.text); return { x: this.props.x, y: this.props.y, w: metrics.width, h: this.props.fontSize * 1.2 }; } if (this.type === 'path') { let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity; this.props.points.forEach(p => { minX = Math.min(minX, p.x); minY = Math.min(minY, p.y); maxX = Math.max(maxX, p.x); maxY = Math.max(maxY, p.y); }); const pad = (this.props.strokeWidth || 2) / 2; return { x: minX - pad, y: minY - pad, w: (maxX - minX) + (pad*2), h: (maxY - minY) + (pad*2) }; } return { x: this.props.x, y: this.props.y, w: this.props.w, h: this.props.h }; }
+  hitTest(x, y) { const b = this.getBounds(); const pad = Math.max(5, (this.props.strokeWidth || 2) / 2); return x >= b.x - pad && x <= b.x + b.w + pad && y >= b.y - pad && y <= b.y + b.h + pad; }
+  intersectsRect(rect) { const b = this.getBounds(); return !(b.x + b.w < rect.x || b.x > rect.x + rect.w || b.y + b.h < rect.y || b.y > rect.y + rect.h); }
+}
+let canvasObjects = [];
+
+function init() {
+  try { loadCustomFonts(); } catch(e) { console.warn('Font loading skipped:', e); }
+  buildTools(); buildSwatches(); buildTemplates(); bindUI(); bindCanvasEvents(); bindKeyboard(); applySettings(); renderRecentProjects();
+  
+  // Draggable Tutorial Box
+  const tutorialCard = document.getElementById('tutorialCard');
+  let isDraggingTutorial = false;
+  let tutorialOffsetX = 0, tutorialOffsetY = 0;
+
+  tutorialCard.addEventListener('pointerdown', (e) => {
+    if (!tutorialCard.classList.contains('drawing-mode')) return;
+    if (e.target.closest('button')) return; // Don't drag when clicking buttons
+    
+    isDraggingTutorial = true;
+    const rect = tutorialCard.getBoundingClientRect();
+    tutorialOffsetX = e.clientX - rect.left;
+    tutorialOffsetY = e.clientY - rect.top;
+    tutorialCard.style.transition = 'none';
+    e.preventDefault();
+  });
+
+  window.addEventListener('pointermove', (e) => {
+    if (!isDraggingTutorial) return;
+    let x = e.clientX - tutorialOffsetX;
+    let y = e.clientY - tutorialOffsetY;
+    // Keep it on screen
+    x = Math.max(10, Math.min(window.innerWidth - tutorialCard.offsetWidth - 10, x));
+    y = Math.max(10, Math.min(window.innerHeight - tutorialCard.offsetHeight - 10, y));
+    tutorialCard.style.left = x + 'px';
+    tutorialCard.style.top = y + 'px';
+    tutorialCard.style.bottom = 'auto';
+  });
+
+  window.addEventListener('pointerup', () => {
+    isDraggingTutorial = false;
+  });
+}
+
+async function handleFontUpload(file) {
+  if (!file) return;
+  const fontName = file.name.replace(/\.[^/.]+$/, "");
+  try {
+    const arrayBuffer = await file.arrayBuffer();
+    const fontFace = new FontFace(fontName, arrayBuffer);
+    await fontFace.load();
+    document.fonts.add(fontFace);
+    if (!FONTS.includes(fontName)) {
+      FONTS.push(fontName);
+      showToast(`Font "${fontName}" added!`, 'fa-font');
+      updateContextProperties();
+    }
+  } catch (err) { showToast('Failed to load font', 'fa-exclamation'); }
+}
+function loadCustomFonts() {
+  for (let i = 0; i < localStorage.length; i++) {
+    const key = localStorage.key(i);
+    if (key && key.startsWith('custom-font-')) {
+      try {
+        const data = JSON.parse(localStorage.getItem(key));
+        const binaryString = atob(data.b64); const bytes = new Uint8Array(binaryString.length);
+        for (let j = 0; j < binaryString.length; j++) bytes[j] = binaryString.charCodeAt(j);
+        const fontFace = new FontFace(data.name, bytes);
+        fontFace.load().then(loaded => { document.fonts.add(loaded); if (!FONTS.includes(data.name)) FONTS.push(data.name); });
+      } catch(e) {}
+    }
+  }
+}
+
+function buildTemplates() {
+  const grid = document.getElementById('templatesGrid'); grid.innerHTML = '';
+  TEMPLATES.forEach(t => { const btn = document.createElement('button'); btn.className = 'template-btn'; let previewHtml = ''; t.objects.forEach(o => { if (o.type === 'rect') previewHtml += `<div style="position:absolute;left:${o.x/t.w*100}%;top:${o.y/t.h*100}%;width:${o.w/t.w*100}%;height:${o.h/t.h*100}%;background:${o.color};opacity:0.8;"></div>`; if (o.type === 'ellipse') previewHtml += `<div style="position:absolute;left:${o.x/t.w*100}%;top:${o.y/t.h*100}%;width:${o.w/t.w*100}%;height:${o.h/t.h*100}%;background:${o.color};border-radius:50%;opacity:0.8;"></div>`; if (o.type === 'text') previewHtml += `<div style="position:absolute;left:${o.x/t.w*100}%;top:${o.y/t.h*100}%;color:${o.color};font-size:${o.fontSize/t.h*100}px;font-weight:bold;white-space:nowrap;">${o.text}</div>`; }); btn.innerHTML = `<div class="template-preview" style="background:${t.bg};aspect-ratio:${t.w}/${t.h};max-height:140px;">${previewHtml}</div><div class="template-info"><span class="template-name">${t.name}</span><span class="template-dims">${t.w}×${t.h}</span></div>`; btn.addEventListener('click', () => { startProject(t.w, t.h, t.bg); t.objects.forEach(o => { canvasObjects.push(new CanvasObject(o.type, { ...o })); }); renderObjects(); pushHistory(`Loaded Template: ${t.name}`); }); grid.appendChild(btn); });
+}
+
+function startProject(width, height, bg, imageDataUrl = null) {
+  currentProjectId = null; CANVAS_WIDTH = width; CANVAS_HEIGHT = height;
+  canvasBgColor = (bg && bg !== 'transparent') ? bg : '#ffffff';
+  document.getElementById('canvasBgColor').value = canvasBgColor;
+  document.getElementById('homeScreen').style.display = 'none'; document.getElementById('mainApp').style.display = 'grid';
+  initCanvas(bg); history = []; historyIndex = -1;
+  if (imageDataUrl) { const img = new Image(); img.onload = () => { const obj = new CanvasObject('image', { x: 0, y: 0, w: img.naturalWidth, h: img.naturalHeight, color: '#000', strokeWidth: 0 }); obj.ctx.drawImage(img, 0, 0); canvasObjects.push(obj); renderObjects(); pushHistory(`Imported Image`); zoomFit(); }; img.src = imageDataUrl; }
+  else { pushHistory(`Created Project`); zoomFit(); }
+  renderHistoryList();
+}
+function loadProjectData(data) { currentProjectId = data.id || null; CANVAS_WIDTH = data.width; CANVAS_HEIGHT = data.height; canvasBgColor = data.bgColor || '#ffffff'; document.getElementById('canvasBgColor').value = canvasBgColor; document.getElementById('homeScreen').style.display = 'none'; document.getElementById('mainApp').style.display = 'grid'; initCanvas('transparent'); history = []; historyIndex = -1; layers = data.layers.map(s => { const l = new Layer(s.name, CANVAS_WIDTH, CANVAS_HEIGHT); l.id = s.id; l.visible = s.visible; l.opacity = s.opacity; const img = new Image(); img.onload = () => { l.ctx.drawImage(img, 0, 0); renderLayers(); }; img.src = s.src; return l; }); restoreObjectsSnapshot(data.objects); renderObjects(); zoomFit(); pushHistory('Loaded Project'); showToast('Project loaded!', 'fa-check-circle'); }
+function initCanvas(bg) { const stack = document.getElementById('canvasStack'); stack.style.width = CANVAS_WIDTH + 'px'; stack.style.height = CANVAS_HEIGHT + 'px'; stack.innerHTML = ''; canvasObjects = []; selectedObjects = []; const bgFill = (bg && bg !== 'transparent') ? bg : canvasBgColor; const bgLayer = new Layer('Background', CANVAS_WIDTH, CANVAS_HEIGHT, bgFill); layers = [bgLayer]; activeLayerIndex = 0; renderLayers(); updateStatus(); updateZoom(); }
+function renderLayers() { const stack = document.getElementById('canvasStack'); stack.innerHTML = ''; layers.forEach((layer, i) => { layer.canvas.style.opacity = layer.opacity; layer.canvas.style.display = layer.visible ? 'block' : 'none'; layer.canvas.classList.toggle('active', i === activeLayerIndex); stack.appendChild(layer.canvas); }); const objCanvas = document.createElement('canvas'); objCanvas.id = 'objectCanvas'; objCanvas.className = 'layer-canvas'; objCanvas.width = CANVAS_WIDTH; objCanvas.height = CANVAS_HEIGHT; objCanvas.style.pointerEvents = 'none'; objCanvas.style.zIndex = 100; stack.appendChild(objCanvas); const handleContainer = document.createElement('div'); handleContainer.id = 'handleContainer'; handleContainer.style.position = 'absolute'; handleContainer.style.pointerEvents = 'none'; handleContainer.style.inset = '0'; stack.appendChild(handleContainer); renderObjects(); updateContextProperties(); const active = layers[activeLayerIndex]; if (active) { const cursors = { select: 'default', brush: 'crosshair', marker: 'crosshair', pencil: 'crosshair', sketch: 'crosshair', calligraphy: 'crosshair', eraser: 'crosshair', fill: 'crosshair', eyedropper: 'crosshair', line: 'crosshair', rectangle: 'crosshair', ellipse: 'crosshair', text: 'text', blur: 'crosshair', magic: 'crosshair', hand: 'grab' }; active.canvas.style.cursor = spaceDown ? 'grab' : (cursors[currentTool] || 'default'); } renderLayerList(); }
+function renderObjects() { const objCanvas = document.getElementById('objectCanvas'); if (!objCanvas) return; const octx = objCanvas.getContext('2d'); octx.clearRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT); canvasObjects.forEach(obj => obj.draw(octx)); if (selectedObjects.length > 0) { octx.strokeStyle = '#2d9cff'; octx.lineWidth = 1.5; octx.setLineDash([4, 4]); selectedObjects.forEach(obj => { const b = obj.getBounds(); octx.strokeRect(b.x - 4, b.y - 4, b.w + 8, b.h + 8); }); octx.setLineDash([]); } updateSelectionHandles(); if (isMarqueeSelecting) updateMarquee(); if (splitMode) { const splitStack = document.getElementById('splitStack'); splitStack.innerHTML = ''; layers.forEach(layer => { const c = document.createElement('canvas'); c.width = CANVAS_WIDTH; c.height = CANVAS_HEIGHT; c.style.position = 'absolute'; c.style.top = '0'; c.style.left = '0'; c.style.opacity = layer.opacity; c.style.display = layer.visible ? 'block' : 'none'; c.getContext('2d').drawImage(layer.canvas, 0, 0); splitStack.appendChild(c); }); const oc = document.createElement('canvas'); oc.width = CANVAS_WIDTH; oc.height = CANVAS_HEIGHT; oc.style.position = 'absolute'; oc.style.top = '0'; oc.style.left = '0'; oc.getContext('2d').drawImage(objCanvas, 0, 0); splitStack.appendChild(oc); } }
+function updateSelectionHandles() { const handleContainer = document.getElementById('handleContainer'); if (!handleContainer) return; handleContainer.innerHTML = ''; if (selectedObjects.length !== 1 || currentTool !== 'select') return; const b = selectedObjects[0].getBounds(); [{ class: 'tl', x: b.x, y: b.y }, { class: 'tr', x: b.x + b.w, y: b.y }, { class: 'bl', x: b.x, y: b.y + b.h }, { class: 'br', x: b.x + b.w, y: b.y + b.h }].forEach(h => { const el = document.createElement('div'); el.className = `handle ${h.class}`; el.style.left = (h.x - 5) + 'px'; el.style.top = (h.y - 5) + 'px'; el.style.pointerEvents = 'auto'; handleContainer.appendChild(el); }); }
+function updateMarquee() { const objCanvas = document.getElementById('objectCanvas'); if (!objCanvas) return; const octx = objCanvas.getContext('2d'); octx.strokeStyle = '#2d9cff'; octx.lineWidth = 1.5; octx.setLineDash([4, 4]); octx.strokeRect(marqueeStart.x, marqueeStart.y, marqueeStart.w, marqueeStart.h); octx.setLineDash([]); }
+function renderLayerList() { const list = document.getElementById('layersList'); list.innerHTML = ''; for (let i = layers.length - 1; i >= 0; i--) { const layer = layers[i]; layer.updateThumbnail(); const item = document.createElement('div'); item.className = 'layer-item' + (i === activeLayerIndex ? ' active' : ''); item.innerHTML = `<button class="layer-visibility ${layer.visible ? '' : 'hidden'}"><i class="fas ${layer.visible ? 'fa-eye' : 'fa-eye-slash'}"></i></button><div class="layer-thumb">${layer.thumbnail ? `<img src="${layer.thumbnail}">` : ''}</div><input class="layer-name" value="${layer.name}"><span class="layer-opacity">${Math.round(layer.opacity * 100)}%</span>`; item.addEventListener('click', (e) => { if (e.target.closest('button') || e.target.tagName === 'INPUT') return; activeLayerIndex = i; renderLayers(); updateStatus(); }); item.querySelector('button').addEventListener('click', (e) => { e.stopPropagation(); layer.visible = !layer.visible; renderLayers(); }); item.querySelector('input').addEventListener('change', (e) => { layer.name = e.target.value || 'Layer'; updateStatus(); }); list.appendChild(item); } }
+
+function updateContextProperties() {
+  const panel = document.getElementById('contextProps'); const content = document.getElementById('propsContent');
+  if (selectedObjects.length !== 1) { panel.style.display = 'none'; return; }
+  const obj = selectedObjects[0]; panel.style.display = 'block';
+  let html = '';
+  if (obj.type === 'text') { 
+    html += `<div class="props-row"><input type="text" id="propText" value="${obj.props.text}" style="flex:1;background:var(--bg-2);border:1px solid var(--border-light);color:var(--fg);padding:6px;border-radius:5px;font-size:11px;"></div>`; 
+    html += `<div class="props-row" style="gap: 4px;">
+      <select id="propFont" style="flex: 1;">${FONTS.map(f => `<option value="${f}" ${obj.props.font === f ? 'selected' : ''}>${f}</option>`).join('')}</select>
+      <button class="btn icon-only" id="uploadFontBtn" title="Upload Custom Font (.ttf, .otf)"><i class="fas fa-upload"></i></button>
+    </div>`; 
+    html += `<div class="slider-row"><div class="slider-label">Font Size <strong>${obj.props.fontSize}px</strong></div><input type="range" id="propFontSize" min="8" max="200" value="${obj.props.fontSize}"></div>`; 
+  }
+  if (obj.type === 'image') { html += `<div class="props-row" style="flex-wrap:wrap;gap:4px;margin-bottom:8px;"><button class="btn primary" id="btnSmartCut" style="flex:1 1 100%;justify-content:center;font-size:10px;"><i class="fas fa-wand-magic-sparkles"></i> Smart Cut</button><button class="btn" id="btnManualKeep" style="flex:1 1 48%;justify-content:center;font-size:10px;"><i class="fas fa-draw-polygon"></i> Manual</button><button class="btn" id="btnChromaKey" style="flex:1 1 48%;justify-content:center;font-size:10px;"><i class="fas fa-eye-dropper"></i> Chroma</button></div>`; }
+  if (obj.type === 'rect' || obj.type === 'ellipse') { html += `<div class="props-row"><label style="font-size:10px;color:var(--muted);display:flex;align-items:center;gap:5px;"><input type="checkbox" id="propFill" ${obj.props.fill ? 'checked' : ''}> Fill</label></div>`; }
+  html += `<div class="slider-row"><div class="slider-label">Stroke <strong>${obj.props.strokeWidth || 0}px</strong></div><input type="range" id="propStroke" min="0" max="50" value="${obj.props.strokeWidth || 0}"></div>`;
+  html += `<div class="props-row"><input type="color" id="propColor" value="${obj.props.color}" style="width:36px;height:32px;border:none;background:transparent;"><input type="text" id="propColorHex" value="${obj.props.color}" style="flex:1;background:var(--bg-2);border:1px solid var(--border-light);color:var(--fg);padding:6px;border-radius:5px;font-family:'JetBrains Mono';font-size:11px;"></div>`;
+  content.innerHTML = html;
+  if (document.getElementById('propText')) document.getElementById('propText').addEventListener('input', (e) => { obj.props.text = e.target.value; renderObjects(); });
+  if (document.getElementById('propFont')) document.getElementById('propFont').addEventListener('change', (e) => { obj.props.font = e.target.value; renderObjects(); });
+  if (document.getElementById('propFontSize')) document.getElementById('propFontSize').addEventListener('input', (e) => { obj.props.fontSize = parseInt(e.target.value); renderObjects(); });
+  if (document.getElementById('propFill')) document.getElementById('propFill').addEventListener('change', (e) => { obj.props.fill = e.target.checked; renderObjects(); });
+  if (document.getElementById('uploadFontBtn')) document.getElementById('uploadFontBtn').addEventListener('click', () => { const input = document.createElement('input'); input.type = 'file'; input.accept = '.ttf,.otf,.woff'; input.onchange = e => handleFontUpload(e.target.files[0]); input.click(); });
+  if (document.getElementById('btnSmartCut')) document.getElementById('btnSmartCut').addEventListener('click', () => smartCutFlow(obj));
+  if (document.getElementById('btnManualKeep')) document.getElementById('btnManualKeep').addEventListener('click', () => startManualOutline(obj));
+  if (document.getElementById('btnChromaKey')) document.getElementById('btnChromaKey').addEventListener('click', () => { chromaKeyMode = true; chromaKeyTarget = obj; showToast('Chroma Key active. Click color to remove.', 'fa-eye-dropper'); });
+  document.getElementById('propStroke').addEventListener('input', (e) => { obj.props.strokeWidth = parseInt(e.target.value); renderObjects(); });
+  document.getElementById('propColor').addEventListener('input', (e) => { obj.props.color = e.target.value; document.getElementById('propColorHex').value = e.target.value; renderObjects(); });
+  document.getElementById('propColorHex').addEventListener('change', (e) => { if (/^#[0-9a-fA-F]{6}$/.test(e.target.value)) { obj.props.color = e.target.value; document.getElementById('propColor').value = e.target.value; renderObjects(); } });
+}
+
+async function smartCutFlow(obj) { showToast('Analyzing...', 'fa-spinner'); const subjectMask = getSubjectMask(obj); if (!subjectMask) { showToast('Could not find main object', 'fa-exclamation'); return; } const tempHighlight = document.createElement('canvas'); tempHighlight.width = obj.canvas.width; tempHighlight.height = obj.canvas.height; const hctx = tempHighlight.getContext('2d'); const imgData = hctx.createImageData(obj.canvas.width, obj.canvas.height); for(let i=0; i<subjectMask.length; i++) { if (subjectMask[i] === 1) { imgData.data[i*4] = 45; imgData.data[i*4+1] = 156; imgData.data[i*4+2] = 255; imgData.data[i*4+3] = 100; } } hctx.putImageData(imgData, 0, 0); const objCanvas = document.getElementById('objectCanvas'); const octx = objCanvas.getContext('2d'); octx.save(); octx.globalAlpha = 0.5; octx.drawImage(tempHighlight, obj.props.x, obj.props.y, obj.props.w, obj.props.h); octx.restore(); const res = await showFloatingPrompt('Is this the correct object?', [{ text: 'Yes', value: 'yes', primary: true }, { text: 'No', value: 'no' }, { text: 'Edit', value: 'edit' }]); renderObjects(); if (res === 'yes') { applyMaskToImage(obj, subjectMask, true); pushHistory('Smart Cut BG'); } else if (res === 'edit') { startManualOutline(obj); } }
+function getSubjectMask(obj) { const ctx = obj.ctx; const w = obj.canvas.width, h = obj.canvas.height; const imgData = ctx.getImageData(0, 0, w, h); const data = imgData.data; const edgeColors = []; const step = Math.max(1, Math.floor(w / 10)); for(let x=0; x<w; x+=step) { let idx = (0 * w + x) * 4; edgeColors.push([data[idx], data[idx+1], data[idx+2]]); idx = ((h-1) * w + x) * 4; edgeColors.push([data[idx], data[idx+1], data[idx+2]]); } for(let y=0; y<h; y+=step) { let idx = (y * w + 0) * 4; edgeColors.push([data[idx], data[idx+1], data[idx+2]]); idx = (y * w + (w-1)) * 4; edgeColors.push([data[idx], data[idx+1], data[idx+2]]); } const tolSq = 60 * 60 * 3; const bgMask = new Uint8Array(w * h); const queue = new Int32Array(w * h); let qHead = 0, qTail = 0; function matchesEdge(r, g, b) { for (let i = 0; i < edgeColors.length; i++) { const ec = edgeColors[i]; const dr = r - ec[0], dg = g - ec[1], db = b - ec[2]; if (dr*dr + dg*dg + db*db < tolSq) return true; } return false; } function checkAndQueue(px) { if (bgMask[px]) return; const idx = px * 4; if (matchesEdge(data[idx], data[idx+1], data[idx+2])) { bgMask[px] = 1; queue[qTail++] = px; } } for (let x = 0; x < w; x++) { checkAndQueue(x); checkAndQueue((h-1)*w + x); } for (let y = 0; y < h; y++) { checkAndQueue(y*w); checkAndQueue(y*w + (w-1)); } while (qHead < qTail) { const px = queue[qHead++]; const x = px % w, y = Math.floor(px / w); if (x > 0) checkAndQueue(px - 1); if (x < w - 1) checkAndQueue(px + 1); if (y > 0) checkAndQueue(px - w); if (y < h - 1) checkAndQueue(px + w); } const visited = new Uint8Array(w * h); const blobIds = new Int32Array(w * h).fill(-1); let currentBlobId = 0, maxBlobId = -1, maxBlobSize = 0; const blobQueue = new Int32Array(w * h); let bHead = 0, bTail = 0; for (let i = 0; i < w * h; i++) { if (!bgMask[i] && data[i*4+3] > 0 && blobIds[i] === -1) { let size = 0; bHead = 0; bTail = 0; blobQueue[bTail++] = i; blobIds[i] = currentBlobId; while (bHead < bTail) { const px = blobQueue[bHead++]; size++; const x = px % w, y = Math.floor(px / w); const check = (nx, ny) => { if (nx < 0 || nx >= w || ny < 0 || ny >= h) return; const npx = ny * w + nx; if (!bgMask[npx] && data[npx*4+3] > 0 && blobIds[npx] === -1) { blobIds[npx] = currentBlobId; blobQueue[bTail++] = npx; } }; check(x - 1, y); check(x + 1, y); check(x, y - 1); check(x, y + 1); } if (size > maxBlobSize) { maxBlobSize = size; maxBlobId = currentBlobId; } currentBlobId++; } } if (maxBlobSize < (w * h) * 0.005) return null; const subjectMask = new Uint8Array(w * h); for (let i = 0; i < w * h; i++) { if (blobIds[i] === maxBlobId) subjectMask[i] = 1; } return subjectMask; }
+function applyMaskToImage(obj, mask, keepMasked) { const ctx = obj.ctx; const w = obj.canvas.width, h = obj.canvas.height; const imgData = ctx.getImageData(0, 0, w, h); for (let i = 0; i < w * h; i++) { if ((keepMasked && !mask[i]) || (!keepMasked && mask[i])) { imgData.data[i*4+3] = 0; } } ctx.putImageData(imgData, 0, 0); renderObjects(); }
+
+function startManualOutline(obj) { outlineTarget = obj; outlineMode = true; outlinePoints = []; lassoCanvas = document.createElement('canvas'); lassoCanvas.className = 'lasso-canvas'; lassoCanvas.width = CANVAS_WIDTH; lassoCanvas.height = CANVAS_HEIGHT; document.getElementById('canvasStack').appendChild(lassoCanvas); showToast('Draw outline. Enter to finish, Esc to cancel.', 'fa-draw-polygon'); }
+function cancelOutline() { outlineMode = false; if (lassoCanvas) lassoCanvas.remove(); lassoCanvas = null; outlineTarget = null; outlinePoints = []; }
+async function finishOutlineDraw() { if (!outlineMode || outlinePoints.length < 3) return; outlineMode = false; const res = await showFloatingPrompt('Is this correct?', [{ text: 'Apply', value: 'apply', primary: true }, { text: 'Retry', value: 'retry' }, { text: 'Cancel', value: 'cancel', danger: true }]); if (res === 'apply') { const tempMask = document.createElement('canvas'); tempMask.width = outlineTarget.canvas.width; tempMask.height = outlineTarget.canvas.height; const tctx = tempMask.getContext('2d'); tctx.fillStyle = '#fff'; tctx.beginPath(); tctx.moveTo(outlinePoints[0].x - outlineTarget.props.x, outlinePoints[0].y - outlineTarget.props.y); outlinePoints.forEach(p => tctx.lineTo(p.x - outlineTarget.props.x, p.y - outlineTarget.props.y)); tctx.closePath(); tctx.fill(); const maskData = tctx.getImageData(0,0,tempMask.width, tempMask.height).data; const mask = new Uint8Array(tempMask.width * tempMask.height); for(let i=0; i<mask.length; i++) { if (maskData[i*4+3] > 0) mask[i] = 1; } applyMaskToImage(outlineTarget, mask, true); pushHistory('Manual Outline Cut'); cancelOutline(); } else if (res === 'retry') { outlinePoints = []; const lctx = lassoCanvas.getContext('2d'); lctx.clearRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT); outlineMode = true; } else { cancelOutline(); } }
+
+function setTool(toolId) { currentTool = toolId; document.querySelectorAll('.tool-btn').forEach(b => b.classList.toggle('active', b.dataset.tool === toolId)); if (toolId !== 'select') selectedObjects = []; renderLayers(); updateStatus(); updateContextProperties(); }
+function setColor(color) { currentColor = color; document.getElementById('colorPreview').style.background = color; document.getElementById('colorHex').value = color.toUpperCase(); document.getElementById('colorPicker').value = color; document.getElementById('statusColor').textContent = color.toUpperCase(); }
+function hexToRgb(hex) { hex = hex.replace('#', ''); if (hex.length === 3) hex = hex.split('').map(c => c + c).join(''); return { r: parseInt(hex.slice(0, 2), 16), g: parseInt(hex.slice(2, 4), 16), b: parseInt(hex.slice(4, 6), 16) }; }
+
+function getCanvasPos(e) { const layer = layers[activeLayerIndex]; if (!layer) return { x: 0, y: 0 }; const rect = layer.canvas.getBoundingClientRect(); return { x: (e.clientX - rect.left) * (layer.canvas.width / rect.width), y: (e.clientY - rect.top) * (layer.canvas.height / rect.height) }; }
+function bindCanvasEvents() { document.addEventListener('pointerdown', (e) => { if (document.getElementById('mainApp').style.display !== 'grid') return; if (e.target.closest('.top-bar') || e.target.closest('.left-sidebar') || e.target.closest('.right-sidebar') || e.target.closest('.modal') || e.target.closest('.tutorial-overlay') || e.target.closest('.history-panel') || e.target.closest('.floating-prompt')) return; if (e.target.classList.contains('handle') || e.target.closest('.canvas-stack') || e.target.classList.contains('lasso-canvas')) onPointerDown(e); }); window.addEventListener('pointermove', onPointerMove); window.addEventListener('pointerup', onPointerUp); document.querySelector('.canvas-area').addEventListener('wheel', (e) => { if (e.ctrlKey) { e.preventDefault(); if (e.deltaY < 0) setZoom(zoom * 1.1); else setZoom(zoom / 1.1); } }, { passive: false }); }
+
+function onPointerDown(e) {
+  if (e.button !== 0 && e.button !== 1) return;
+  if (outlineMode && lassoCanvas && e.target === lassoCanvas) { outlinePoints = [getCanvasPos(e)]; return; }
+  if (chromaKeyMode && chromaKeyTarget) { const pos = getCanvasPos(e); const obj = chromaKeyTarget; const ctx = obj.ctx; const w = obj.canvas.width, h = obj.canvas.height; const imgData = ctx.getImageData(0, 0, w, h); const data = imgData.data; const startIdx = (Math.floor(pos.y - obj.props.y) * w + Math.floor(pos.x - obj.props.x)) * 4; const tR = data[startIdx], tG = data[startIdx+1], tB = data[startIdx+2]; const tolerance = 40; for(let i=0; i<data.length; i+=4) { const dr = data[i] - tR, dg = data[i+1] - tG, db = data[i+2] - tB; if (dr*dr + dg*dg + db*db < tolerance*tolerance*3) { data[i+3] = 0; } } ctx.putImageData(imgData, 0, 0); renderObjects(); pushHistory('Chroma Key Cut'); chromaKeyMode = false; chromaKeyTarget = null; showToast('Chroma Key Applied', 'fa-check'); return; }
+  if (e.target.classList.contains('handle')) { isResizingObject = true; resizeStartBounds = { ...selectedObjects[0].getBounds(), handle: e.target.classList[1] }; return; }
+  if (spaceDown || e.button === 1 || currentTool === 'hand') { isPanning = true; panStartX = e.clientX; panStartY = e.clientY; e.preventDefault(); return; }
+  const pos = getCanvasPos(e);
+  if (currentTool === 'select') { let hit = null; for (let i = canvasObjects.length - 1; i >= 0; i--) { if (canvasObjects[i].hitTest(pos.x, pos.y)) { hit = canvasObjects[i]; break; } } if (hit) { if (!selectedObjects.includes(hit)) { if (!e.shiftKey) selectedObjects = []; selectedObjects.push(hit); } isDraggingObject = true; dragOffsetX = pos.x - hit.getBounds().x; dragOffsetY = pos.y - hit.getBounds().y; renderObjects(); updateContextProperties(); } else { if (!e.shiftKey) selectedObjects = []; isMarqueeSelecting = true; marqueeStart = { x: pos.x, y: pos.y, w: 0, h: 0 }; renderObjects(); } return; }
+  if (e.button !== 0) return;
+  const layer = layers[activeLayerIndex]; if (!layer || !layer.visible) { showToast('Layer hidden', 'fa-eye-slash'); return; }
+  if (currentTool === 'eyedropper') { pickColor(pos.x, pos.y); return; }
+  if (currentTool === 'fill') { 
+    // Flatten vector objects to the active layer so fill works on them
+    const objCanvas = document.getElementById('objectCanvas');
+    if (objCanvas) {
+      layer.ctx.drawImage(objCanvas, 0, 0);
+      canvasObjects = [];
+      selectedObjects = [];
+      renderObjects();
+    }
+    
+    beforeStrokeImageData = layer.ctx.getImageData(0, 0, layer.canvas.width, layer.canvas.height); 
+    floodFill(layer.ctx, Math.floor(pos.x), Math.floor(pos.y), hexToRgb(currentColor)); 
+    if(mirrorMode) { floodFill(layer.ctx, Math.floor(CANVAS_WIDTH - pos.x), Math.floor(pos.y), hexToRgb(currentColor)); } 
+    afterStroke('Filled'); 
+    return; 
+  }
+  if (currentTool === 'text') { createTextInput(pos.x, pos.y, e.clientX, e.clientY); return; }
+  if (currentTool === 'magic') { beforeStrokeImageData = layer.ctx.getImageData(0, 0, layer.canvas.width, layer.canvas.height); magicCut(layer.ctx, Math.floor(pos.x), Math.floor(pos.y)); if(mirrorMode) { magicCut(layer.ctx, Math.floor(CANVAS_WIDTH - pos.x), Math.floor(pos.y)); } afterStroke('Magic Cut'); return; }
+  if (currentTool === 'blur') { isDrawing = true; lastX = pos.x; lastY = pos.y; beforeStrokeImageData = layer.ctx.getImageData(0, 0, layer.canvas.width, layer.canvas.height); applyBlur(layer.ctx, pos.x, pos.y); if(mirrorMode) applyBlur(layer.ctx, CANVAS_WIDTH - pos.x, pos.y); return; }
+  if (['line', 'rectangle', 'ellipse'].includes(currentTool)) { isDrawing = true; shapeStart = { x: pos.x, y: pos.y }; return; }
+  if (['brush', 'marker', 'pencil', 'sketch', 'calligraphy', 'crayon', 'watercolor'].includes(currentTool)) { isDrawing = true; currentPath = new CanvasObject('path', { points: [{x: pos.x, y: pos.y}], color: currentColor, strokeWidth: currentTool === 'pencil' ? Math.max(1, brushSize * 0.5) : brushSize, opacity: brushOpacity, hardness: brushHardness, toolType: currentTool }); return; }
+  if (currentTool === 'eraser') { isDrawing = true; lastX = pos.x; lastY = pos.y; beforeStrokeImageData = layer.ctx.getImageData(0, 0, layer.canvas.width, layer.canvas.height); drawStroke(layer.ctx, pos.x, pos.y, pos.x + 0.01, pos.y + 0.01); if(mirrorMode) drawStroke(layer.ctx, CANVAS_WIDTH - pos.x, pos.y, CANVAS_WIDTH - pos.x + 0.01, pos.y + 0.01); }
+}
+
+function onPointerMove(e) {
+  if (isPanning) { panX += e.clientX - panStartX; panY += e.clientY - panStartY; panStartX = e.clientX; panStartY = e.clientY; updateZoom(); return; }
+  if (outlineMode && outlinePoints.length > 0 && lassoCanvas) { const pos = getCanvasPos(e); outlinePoints.push(pos); const lctx = lassoCanvas.getContext('2d'); lctx.clearRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT); lctx.strokeStyle = '#2d9cff'; lctx.lineWidth = 2; lctx.setLineDash([5, 5]); lctx.beginPath(); lctx.moveTo(outlinePoints[0].x, outlinePoints[0].y); outlinePoints.forEach(p => lctx.lineTo(p.x, p.y)); lctx.stroke(); lctx.setLineDash([]); return; }
+  const pos = getCanvasPos(e); document.getElementById('statusPos').textContent = `${Math.floor(pos.x)}, ${Math.floor(pos.y)}`;
+  if (isMarqueeSelecting) { marqueeStart.w = pos.x - marqueeStart.x; marqueeStart.h = pos.y - marqueeStart.y; renderObjects(); return; }
+  if (isDraggingObject && selectedObjects.length > 0) { const b = selectedObjects[0].getBounds(); const dx = pos.x - dragOffsetX - b.x, dy = pos.y - dragOffsetY - b.y; selectedObjects.forEach(obj => { if (obj.type === 'path') { obj.props.points.forEach(p => { p.x += dx; p.y += dy; }); } else { obj.props.x += dx; obj.props.y += dy; } }); renderObjects(); return; }
+  if (isResizingObject && selectedObjects.length === 1) { const obj = selectedObjects[0]; const start = resizeStartBounds; let newX = start.x, newY = start.y, newW = start.w, newH = start.h; if (start.handle.includes('r')) newW = pos.x - start.x; if (start.handle.includes('l')) { newW = (start.x + start.w) - pos.x; newX = pos.x; } if (start.handle.includes('b')) newH = pos.y - start.y; if (start.handle.includes('t')) { newH = (start.y + start.h) - pos.y; newY = pos.y; } if (Math.abs(newW) < 5) newW = 5 * Math.sign(newW); if (Math.abs(newH) < 5) newH = 5 * Math.sign(newH); const oldBounds = obj.getBounds(); const factorX = newW / oldBounds.w; const factorY = newH / oldBounds.h; if (obj.type === 'path') { obj.props.points.forEach(p => { p.x = newX + (p.x - oldBounds.x) * factorX; p.y = newY + (p.y - oldBounds.y) * factorY; }); } else if (obj.type === 'text') { obj.props.fontSize = Math.max(4, obj.props.fontSize * factorY); obj.props.x = newX + (obj.props.x - oldBounds.x) * factorX; obj.props.y = newY + (obj.props.y - oldBounds.y) * factorY; } else { obj.props.x = newX; obj.props.y = newY; obj.props.w = newW; obj.props.h = newH; } renderObjects(); return; }
+  if (!isDrawing) return;
+  const layer = layers[activeLayerIndex]; if (!layer) return;
+  if (['brush', 'marker', 'pencil', 'sketch', 'calligraphy', 'crayon', 'watercolor'].includes(currentTool)) {
+    const octx = document.getElementById('objectCanvas').getContext('2d');
+    const prevPoint = currentPath.props.points[currentPath.props.points.length - 1]; const currPoint = { x: pos.x, y: pos.y };
+    currentPath.props.points.push(currPoint);
+    octx.save(); octx.strokeStyle = currentColor; octx.lineWidth = brushSize; octx.lineCap = 'round'; octx.globalAlpha = brushOpacity;
+    if (currentTool === 'sketch') { octx.globalAlpha = brushOpacity * 0.4; for(let i=0; i<3; i++) { octx.beginPath(); octx.moveTo(prevPoint.x + (Math.random()*2-1), prevPoint.y + (Math.random()*2-1)); octx.lineTo(currPoint.x + (Math.random()*2-1), currPoint.y + (Math.random()*2-1)); octx.stroke(); if(mirrorMode) { octx.beginPath(); octx.moveTo(CANVAS_WIDTH - prevPoint.x + (Math.random()*2-1), prevPoint.y + (Math.random()*2-1)); octx.lineTo(CANVAS_WIDTH - currPoint.x + (Math.random()*2-1), currPoint.y + (Math.random()*2-1)); octx.stroke(); } } }
+    else if (currentTool === 'calligraphy') { const dx = currPoint.x - prevPoint.x, dy = currPoint.y - prevPoint.y, speed = Math.sqrt(dx*dx + dy*dy), width = Math.max(1, brushSize * (1 - Math.min(speed / 20, 0.8))); octx.lineWidth = width; octx.beginPath(); octx.moveTo(prevPoint.x, prevPoint.y); octx.lineTo(currPoint.x, currPoint.y); octx.stroke(); if(mirrorMode) { octx.beginPath(); octx.moveTo(CANVAS_WIDTH - prevPoint.x, prevPoint.y); octx.lineTo(CANVAS_WIDTH - currPoint.x, currPoint.y); octx.stroke(); } }
+    else if (currentTool === 'crayon') { octx.globalAlpha = brushOpacity * 0.6; octx.beginPath(); octx.moveTo(prevPoint.x + Math.random()*4-2, prevPoint.y + Math.random()*4-2); octx.lineTo(currPoint.x + Math.random()*4-2, currPoint.y + Math.random()*4-2); octx.stroke(); if(mirrorMode) { octx.beginPath(); octx.moveTo(CANVAS_WIDTH - prevPoint.x + Math.random()*4-2, prevPoint.y + Math.random()*4-2); octx.lineTo(CANVAS_WIDTH - currPoint.x + Math.random()*4-2, currPoint.y + Math.random()*4-2); octx.stroke(); } }
+    else if (currentTool === 'watercolor') { octx.globalAlpha = brushOpacity * 0.1; octx.filter = 'blur(2px)'; octx.beginPath(); octx.moveTo(prevPoint.x, prevPoint.y); octx.lineTo(currPoint.x, currPoint.y); octx.stroke(); octx.filter = 'none'; if(mirrorMode) { octx.beginPath(); octx.moveTo(CANVAS_WIDTH - prevPoint.x, prevPoint.y); octx.lineTo(CANVAS_WIDTH - currPoint.x, currPoint.y); octx.stroke(); } }
+    else if (currentTool === 'marker') { octx.globalAlpha = brushOpacity * 0.6; octx.beginPath(); octx.moveTo(prevPoint.x, prevPoint.y); octx.lineTo(currPoint.x, currPoint.y); octx.stroke(); if(mirrorMode) { octx.beginPath(); octx.moveTo(CANVAS_WIDTH - prevPoint.x, prevPoint.y); octx.lineTo(CANVAS_WIDTH - currPoint.x, currPoint.y); octx.stroke(); } }
+    else if (currentTool === 'pencil') { octx.lineWidth = Math.max(1, brushSize * 0.5); octx.globalAlpha = brushOpacity * 0.8; octx.beginPath(); octx.moveTo(prevPoint.x, prevPoint.y); octx.lineTo(currPoint.x, currPoint.y); octx.stroke(); if(mirrorMode) { octx.beginPath(); octx.moveTo(CANVAS_WIDTH - prevPoint.x, prevPoint.y); octx.lineTo(CANVAS_WIDTH - currPoint.x, currPoint.y); octx.stroke(); } }
+    else { if (brushHardness < 1) { octx.shadowColor = currentColor; octx.shadowBlur = brushSize * (1 - brushHardness) * 0.6; } octx.beginPath(); octx.moveTo(prevPoint.x, prevPoint.y); octx.lineTo(currPoint.x, currPoint.y); octx.stroke(); if(mirrorMode) { octx.beginPath(); octx.moveTo(CANVAS_WIDTH - prevPoint.x, prevPoint.y); octx.lineTo(CANVAS_WIDTH - currPoint.x, currPoint.y); octx.stroke(); } octx.shadowBlur = 0; }
+    octx.restore();
+  } else if (['line', 'rectangle', 'ellipse'].includes(currentTool) && shapeStart) { renderObjects(); let obj; if (currentTool === 'line') obj = new CanvasObject('line', { x: shapeStart.x, y: shapeStart.y, w: pos.x - shapeStart.x, h: pos.y - shapeStart.y, color: currentColor, strokeWidth: brushSize }); else if (currentTool === 'rectangle') { let w = pos.x - shapeStart.x, h = pos.y - shapeStart.y; if (e.shiftKey) { const s = Math.min(Math.abs(w), Math.abs(h)); w = Math.sign(w)*s; h = Math.sign(h)*s; } obj = new CanvasObject('rect', { x: shapeStart.x, y: shapeStart.y, w, h, color: currentColor, strokeWidth: brushSize, fill: e.altKey }); } else if (currentTool === 'ellipse') { let w = pos.x - shapeStart.x, h = pos.y - shapeStart.y; if (e.shiftKey) { const s = Math.min(Math.abs(w), Math.abs(h)); w = Math.sign(w)*s; h = Math.sign(h)*s; } obj = new CanvasObject('ellipse', { x: shapeStart.x, y: shapeStart.y, w, h, color: currentColor, strokeWidth: brushSize, fill: e.altKey }); } obj.draw(document.getElementById('objectCanvas').getContext('2d')); if(mirrorMode) { const mObj = new CanvasObject(obj.type, { ...obj.props, x: obj.type === 'line' ? CANVAS_WIDTH - obj.props.x - obj.props.w : CANVAS_WIDTH - obj.props.x - obj.props.w }); mObj.draw(document.getElementById('objectCanvas').getContext('2d')); } } else if (currentTool === 'eraser') { drawStroke(layer.ctx, lastX, lastY, pos.x, pos.y); if(mirrorMode) drawStroke(layer.ctx, CANVAS_WIDTH - lastX, lastY, CANVAS_WIDTH - pos.x, pos.y); lastX = pos.x; lastY = pos.y; } else if (currentTool === 'blur') { applyBlur(layer.ctx, pos.x, pos.y); if(mirrorMode) applyBlur(layer.ctx, CANVAS_WIDTH - pos.x, pos.y); }
+}
+
+function onPointerUp(e) {
+  if (isPanning) { isPanning = false; return; }
+  if (outlineMode && outlinePoints.length > 0) { finishOutlineDraw(); return; }
+  if (isMarqueeSelecting) { isMarqueeSelecting = false; const rect = { x: Math.min(marqueeStart.x, marqueeStart.x + marqueeStart.w), y: Math.min(marqueeStart.y, marqueeStart.y + marqueeStart.h), w: Math.abs(marqueeStart.w), h: Math.abs(marqueeStart.h) }; if (rect.w > 5 && rect.h > 5) { selectedObjects = canvasObjects.filter(o => o.intersectsRect(rect)); renderObjects(); updateContextProperties(); } else { renderObjects(); } return; }
+  if (isDraggingObject) { isDraggingObject = false; pushHistory('Moved'); return; }
+  if (isResizingObject) { isResizingObject = false; pushHistory('Resized'); return; }
+  if (!isDrawing) return; isDrawing = false;
+  const layer = layers[activeLayerIndex]; if (!layer) return;
+  if (['brush', 'marker', 'pencil', 'sketch', 'calligraphy', 'crayon', 'watercolor'].includes(currentTool)) { if (currentPath && currentPath.props.points.length > 1) { canvasObjects.push(currentPath); if(mirrorMode) { const mPath = new CanvasObject('path', { ...currentPath.props, points: currentPath.props.points.map(p => ({ x: CANVAS_WIDTH - p.x, y: p.y })) }); canvasObjects.push(mPath); } pushHistory(`Added ${currentTool}`); } currentPath = null; renderObjects(); return; }
+  if (['line', 'rectangle', 'ellipse'].includes(currentTool) && shapeStart) { const pos = getCanvasPos(e); let obj; if (currentTool === 'line') obj = new CanvasObject('line', { x: shapeStart.x, y: shapeStart.y, w: pos.x - shapeStart.x, h: pos.y - shapeStart.y, color: currentColor, strokeWidth: brushSize }); else if (currentTool === 'rectangle') { let w = pos.x - shapeStart.x, h = pos.y - shapeStart.y; if (e.shiftKey) { const s = Math.min(Math.abs(w), Math.abs(h)); w = Math.sign(w)*s; h = Math.sign(h)*s; } obj = new CanvasObject('rect', { x: shapeStart.x, y: shapeStart.y, w, h, color: currentColor, strokeWidth: brushSize, fill: e.altKey }); } else if (currentTool === 'ellipse') { let w = pos.x - shapeStart.x, h = pos.y - shapeStart.y; if (e.shiftKey) { const s = Math.min(Math.abs(w), Math.abs(h)); w = Math.sign(w)*s; h = Math.sign(h)*s; } obj = new CanvasObject('ellipse', { x: shapeStart.x, y: shapeStart.y, w, h, color: currentColor, strokeWidth: brushSize, fill: e.altKey }); } if (obj && (Math.abs(obj.props.w) > 2 || Math.abs(obj.props.h) > 2)) { canvasObjects.push(obj); if(mirrorMode) { const mObj = new CanvasObject(obj.type, { ...obj.props, x: obj.type === 'line' ? CANVAS_WIDTH - obj.props.x - obj.props.w : CANVAS_WIDTH - obj.props.x - obj.props.w }); canvasObjects.push(mObj); } pushHistory(`Added ${currentTool}`); } shapeStart = null; renderObjects(); return; }
+  if (currentTool === 'eraser' || currentTool === 'blur') { afterStroke(currentTool === 'eraser' ? 'Erased' : 'Blurred'); return; }
+}
+
+function drawStroke(ctx, x1, y1, x2, y2) { ctx.save(); ctx.globalCompositeOperation = 'destination-out'; ctx.globalAlpha = brushOpacity; ctx.strokeStyle = 'rgba(0,0,0,1)'; ctx.lineWidth = brushSize; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.restore(); }
+function applyBlur(ctx, x, y) { const r = Math.max(2, brushSize); const sx = Math.max(0, Math.floor(x - r)); const sy = Math.max(0, Math.floor(y - r)); const sw = Math.min(ctx.canvas.width - sx, Math.ceil(r * 2)); const sh = Math.min(ctx.canvas.height - sy, Math.ceil(r * 2)); if (sw <= 0 || sh <= 0) return; blurCanvas.width = sw; blurCanvas.height = sh; blurCtx.clearRect(0, 0, sw, sh); blurCtx.drawImage(ctx.canvas, sx, sy, sw, sh, 0, 0, sw, sh); ctx.save(); ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.clip(); ctx.filter = `blur(${Math.max(1, brushSize/3)}px)`; ctx.drawImage(blurCanvas, sx, sy); ctx.filter = 'none'; ctx.restore(); }
+function floodFill(ctx, x, y, fillColor) { const w = ctx.canvas.width, h = ctx.canvas.height; if (x < 0 || x >= w || y < 0 || y >= h) return; const imgData = ctx.getImageData(0, 0, w, h); const data = imgData.data; const startIdx = (y * w + x) * 4; const startR = data[startIdx], startG = data[startIdx + 1], startB = data[startIdx + 2], startA = data[startIdx + 3]; const fillR = fillColor.r, fillG = fillColor.g, fillB = fillColor.b, fillA = 255; if (startR === fillR && startG === fillG && startB === fillB && startA === fillA) return; const tolerance = 32; const stack = [[x, y]]; const visited = new Uint8Array(w * h); while (stack.length) { const [cx, cy] = stack.pop(); if (cx < 0 || cx >= w || cy < 0 || cy >= h) continue; const px = cy * w + cx; if (visited[px]) continue; const idx = px * 4; if (Math.abs(data[idx] - startR) > tolerance || Math.abs(data[idx + 1] - startG) > tolerance || Math.abs(data[idx + 2] - startB) > tolerance || Math.abs(data[idx + 3] - startA) > tolerance) continue; visited[px] = 1; data[idx] = fillR; data[idx + 1] = fillG; data[idx + 2] = fillB; data[idx + 3] = fillA; stack.push([cx + 1, cy], [cx - 1, cy], [cx, cy + 1], [cx, cy - 1]); } ctx.putImageData(imgData, 0, 0); }
+function magicCut(ctx, x, y) { const w = ctx.canvas.width, h = ctx.canvas.height; if (x < 0 || x >= w || y < 0 || y >= h) return; const imgData = ctx.getImageData(0, 0, w, h); const data = imgData.data; const startIdx = (y * w + x) * 4; const startR = data[startIdx], startG = data[startIdx + 1], startB = data[startIdx + 2]; const tolerance = 120; const queue = new Int32Array(w * h); let qHead = 0, qTail = 0; const startPx = y * w + x; queue[qTail++] = startPx; data[startIdx + 3] = 0; while (qHead < qTail) { const px = queue[qHead++]; const cx = px % w, cy = Math.floor(px / w); const check = (nx, ny) => { if (nx < 0 || nx >= w || ny < 0 || ny >= h) return; const npx = ny * w + nx; if (data[npx*4+3] === 0) return; const dr = Math.abs(data[npx*4] - startR), dg = Math.abs(data[npx*4+1] - startG), db = Math.abs(data[npx*4+2] - startB); if (dr + dg + db < tolerance) { data[npx*4+3] = 0; queue[qTail++] = npx; } }; check(cx + 1, cy); check(cx - 1, cy); check(cx, cy + 1); check(cx, cy - 1); } ctx.putImageData(imgData, 0, 0); }
+function pickColor(x, y) { const temp = document.createElement('canvas'); temp.width = CANVAS_WIDTH; temp.height = CANVAS_HEIGHT; const tctx = temp.getContext('2d'); layers.forEach(layer => { if (layer.visible) { tctx.globalAlpha = layer.opacity; tctx.drawImage(layer.canvas, 0, 0); } }); canvasObjects.forEach(obj => obj.draw(tctx)); const px = tctx.getImageData(Math.floor(x), Math.floor(y), 1, 1).data; if (px[3] === 0) return; setColor('#' + [px[0], px[1], px[2]].map(c => Math.round(c).toString(16).padStart(2, '0')).join('').toUpperCase()); }
+function createTextInput(canvasX, canvasY, screenX, screenY) { const input = document.createElement('input'); input.type = 'text'; input.className = 'text-input-overlay'; input.placeholder = 'Type & Enter'; input.style.left = screenX + 'px'; input.style.top = screenY + 'px'; input.style.color = currentColor; input.style.fontSize = Math.max(14, brushSize * 2) + 'px'; document.body.appendChild(input); setTimeout(() => input.focus(), 10); let committed = false; const commit = () => { if (committed) return; committed = true; const text = input.value.trim(); if (text) { canvasObjects.push(new CanvasObject('text', { x: canvasX, y: canvasY, w: 100, h: Math.max(14, brushSize * 2), text, fontSize: Math.max(14, brushSize * 2), color: currentColor, font: 'Space Grotesk', strokeWidth: 0, fill: true })); if(mirrorMode) { canvasObjects.push(new CanvasObject('text', { x: CANVAS_WIDTH - canvasX, y: canvasY, w: 100, h: Math.max(14, brushSize * 2), text, fontSize: Math.max(14, brushSize * 2), color: currentColor, font: 'Space Grotesk', strokeWidth: 0, fill: true })); } pushHistory(`Added text`); renderObjects(); } input.remove(); }; input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); commit(); } if (e.key === 'Escape') { committed = true; input.remove(); } }); input.addEventListener('blur', commit); }
+function afterStroke(log) { const layer = layers[activeLayerIndex]; const after = layer.ctx.getImageData(0, 0, layer.canvas.width, layer.canvas.height); pushHistory({ type: 'stroke', layerIndex: activeLayerIndex, before: beforeStrokeImageData, after, log: log || 'Edit' }); beforeStrokeImageData = null; layer.updateThumbnail(); renderLayerList(); }
+
+function getObjectsSnapshot() { return canvasObjects.map(o => { const clone = { id: o.id, type: o.type, props: JSON.parse(JSON.stringify(o.props)) }; if (o.type === 'image' && o.canvas) clone.props.src = o.canvas.toDataURL(); return clone; }); }
+function restoreObjectsSnapshot(snap) { canvasObjects = snap.map(s => { const obj = new CanvasObject(s.type, s.props); obj.id = s.id; if (s.type === 'image' && s.props.src) { obj.canvas = document.createElement('canvas'); obj.canvas.width = s.props.w; obj.canvas.height = s.props.h; obj.ctx = obj.canvas.getContext('2d'); const img = new Image(); img.onload = () => { obj.ctx.drawImage(img, 0, 0); renderObjects(); }; img.src = s.props.src; } return obj; }); }
+function pushHistory(log) { history = history.slice(0, historyIndex + 1); history.push({ objects: getObjectsSnapshot(), layers: layers.map(l => ({ id: l.id, name: l.name, visible: l.visible, opacity: l.opacity, data: l.ctx.getImageData(0, 0, l.canvas.width, l.canvas.height) })), log: log || 'Action', time: new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) }); if (history.length > HISTORY_MAX) history.shift(); else historyIndex++; updateHistoryButtons(); renderHistoryList(); }
+function undo() { if (historyIndex <= 0) { showToast('Nothing to undo', 'fa-info-circle'); return; } historyIndex--; applyHistory(history[historyIndex]); updateHistoryButtons(); renderHistoryList(); }
+function redo() { if (historyIndex >= history.length - 1) { showToast('Nothing to redo', 'fa-info-circle'); return; } historyIndex++; applyHistory(history[historyIndex]); updateHistoryButtons(); renderHistoryList(); }
+function applyHistory(snap) { if (!snap) return; layers = snap.layers.map(s => { const l = new Layer(s.name, CANVAS_WIDTH, CANVAS_HEIGHT); l.id = s.id; l.visible = s.visible; l.opacity = s.opacity; l.ctx.putImageData(s.data, 0, 0); return l; }); activeLayerIndex = 0; restoreObjectsSnapshot(snap.objects); selectedObjects = []; renderLayers(); updateStatus(); }
+function updateHistoryButtons() { document.getElementById('undoBtn').disabled = historyIndex <= 0; document.getElementById('redoBtn').disabled = historyIndex >= history.length - 1; }
+function renderHistoryList() { const list = document.getElementById('historyList'); list.innerHTML = ''; history.forEach((h, i) => { const item = document.createElement('div'); item.className = 'history-item' + (i === historyIndex ? ' active' : ''); item.innerHTML = `<div style="width:7px;height:7px;border-radius:50%;background:${i === historyIndex ? 'var(--accent)' : 'var(--muted)'}"></div><div><div style="font-weight:500;">${h.log}</div><div style="font-size:9px;color:var(--muted);">at ${h.time}</div></div>`; item.addEventListener('click', () => { historyIndex = i; applyHistory(h); updateHistoryButtons(); renderHistoryList(); }); list.appendChild(item); }); }
+
+function addLayer(fill = null, name = null, atBottom = false) { const layer = new Layer(name || `Layer ${layers.length + 1}`, CANVAS_WIDTH, CANVAS_HEIGHT, fill); layers.splice(atBottom ? 0 : layers.length, 0, layer); if (atBottom) activeLayerIndex++; else activeLayerIndex = layers.length - 1; renderLayers(); updateStatus(); pushHistory('Added Layer'); }
+function deleteLayer() { if (layers.length <= 1) return; layers.splice(activeLayerIndex, 1); if (activeLayerIndex >= layers.length) activeLayerIndex = layers.length - 1; renderLayers(); updateStatus(); pushHistory('Deleted Layer'); }
+function duplicateLayer() { const src = layers[activeLayerIndex]; const l = new Layer(src.name + ' copy', CANVAS_WIDTH, CANVAS_HEIGHT); l.opacity = src.opacity; l.ctx.drawImage(src.canvas, 0, 0); layers.splice(activeLayerIndex + 1, 0, l); activeLayerIndex++; renderLayers(); updateStatus(); pushHistory('Duplicated Layer'); }
+function resizeCanvas(newW, newH) { const oldLayers = layers.map(l => ({ name: l.name, visible: l.visible, opacity: l.opacity, data: l.ctx.getImageData(0, 0, l.canvas.width, l.canvas.height) })); CANVAS_WIDTH = newW; CANVAS_HEIGHT = newH; document.getElementById('canvasStack').style.width = newW + 'px'; document.getElementById('canvasStack').style.height = newH + 'px'; layers = oldLayers.map((old) => { const l = new Layer(old.name, newW, newH); l.visible = old.visible; l.opacity = old.opacity; l.ctx.putImageData(old.data, 0, 0); return l; }); activeLayerIndex = 0; renderLayers(); updateStatus(); zoomFit(); pushHistory('Resized Canvas'); }
+
+function setZoom(z) { zoom = Math.max(0.1, Math.min(8, z)); updateZoom(); }
+function updateZoom() { document.getElementById('canvasStack').style.transform = `translate(${panX}px, ${panY}px) scale(${zoom})`; if(splitMode) document.getElementById('splitStack').style.transform = `translate(${panX}px, ${panY}px) scale(${zoom})`; document.getElementById('zoomDisplay').textContent = Math.round(zoom * 100) + '%'; updateSelectionHandles(); }
+function zoomFit() { const c = document.querySelector('.canvas-area').getBoundingClientRect(); panX = 0; panY = 0; setZoom(Math.min((c.width - 60) / CANVAS_WIDTH, (c.height - 60) / CANVAS_HEIGHT, 1)); }
+function updateStatus() { const t = TOOLS.find(t => t.id === currentTool); document.getElementById('statusTool').textContent = t ? t.name : ''; document.getElementById('statusSize').textContent = brushSize; document.getElementById('statusColor').textContent = currentColor.toUpperCase(); document.getElementById('statusLayer').textContent = layers[activeLayerIndex]?.name || ''; document.getElementById('statusCanvas').textContent = `${CANVAS_WIDTH}×${CANVAS_HEIGHT}`; updateHistoryButtons(); }
+
+async function saveFile(blob, suggestedName) { const usePicker = settings.appearance.askDownloadLocation; if (usePicker && window.showSaveFilePicker) { try { const handle = await window.showSaveFilePicker({ suggestedName }); const writable = await handle.createWritable(); await writable.write(blob); await writable.close(); return true; } catch (e) { if (e.name !== 'AbortError') console.error(e); return false; } } else { const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = suggestedName; document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url); return true; } }
+async function saveProject() { showToast('Saving...', 'fa-spinner'); if (!currentProjectId) currentProjectId = 'proj_' + Date.now(); const tempCanvas = document.createElement('canvas'); tempCanvas.width = CANVAS_WIDTH; tempCanvas.height = CANVAS_HEIGHT; const tctx = tempCanvas.getContext('2d'); tctx.fillStyle = canvasBgColor; tctx.fillRect(0,0,CANVAS_WIDTH, CANVAS_HEIGHT); layers.forEach(l => { if (l.visible) { tctx.globalAlpha = l.opacity; tctx.drawImage(l.canvas, 0, 0); } }); canvasObjects.forEach(o => o.draw(tctx)); const thumbCanvas = document.createElement('canvas'); thumbCanvas.width = 160; thumbCanvas.height = Math.max(1, 160 * (CANVAS_HEIGHT / CANVAS_WIDTH)); thumbCanvas.getContext('2d').drawImage(tempCanvas, 0, 0, thumbCanvas.width, thumbCanvas.height); const proj = { id: currentProjectId, name: `Project ${new Date().toLocaleString()}`, width: CANVAS_WIDTH, height: CANVAS_HEIGHT, bgColor: canvasBgColor, thumbnail: thumbCanvas.toDataURL('image/jpeg', 0.5), timestamp: Date.now(), layers: layers.map(l => ({ id: l.id, name: l.name, visible: l.visible, opacity: l.opacity, src: l.canvas.toDataURL('image/png') })), objects: getObjectsSnapshot() }; try { await saveProjectToIDB(proj); showToast('Project Saved!', 'fa-check-circle'); renderRecentProjects(); } catch (e) { console.error("Save blocked, downloading file.", e); showToast('Storage blocked. Downloading file...', 'fa-file-arrow-down'); const blob = new Blob([JSON.stringify(proj)], { type: 'application/json' }); await saveFile(blob, `nateys-project-${Date.now()}.json`); } }
+async function exportProjectFile() { showToast('Exporting...', 'fa-spinner'); const proj = { width: CANVAS_WIDTH, height: CANVAS_HEIGHT, bgColor: canvasBgColor, layers: layers.map(l => ({ id: l.id, name: l.name, visible: l.visible, opacity: l.opacity, src: l.canvas.toDataURL('image/png') })), objects: getObjectsSnapshot() }; const blob = new Blob([JSON.stringify(proj)], { type: 'application/json' }); const success = await saveFile(blob, `nateys-project-${Date.now()}.json`); if (success) showToast('Project exported', 'fa-file-arrow-down'); }
+function importProjectFile() { const input = document.createElement('input'); input.type = 'file'; input.accept = '.json,application/json'; input.onchange = e => { const file = e.target.files[0]; if (!file) return; const reader = new FileReader(); reader.onload = ev => { try { const data = JSON.parse(ev.target.result); data.id = 'proj_' + Date.now(); loadProjectData(data); } catch (err) { showToast('Invalid file', 'fa-exclamation'); } }; reader.readAsText(file); }; input.click(); }
+async function exportPNG() { showToast('Exporting PNG...', 'fa-spinner'); const out = document.createElement('canvas'); out.width = CANVAS_WIDTH; out.height = CANVAS_HEIGHT; const octx = out.getContext('2d'); octx.fillStyle = canvasBgColor; octx.fillRect(0,0,CANVAS_WIDTH, CANVAS_HEIGHT); layers.forEach(l => { if (l.visible) { octx.globalAlpha = l.opacity; octx.drawImage(l.canvas, 0, 0); } }); octx.globalAlpha = 1.0; canvasObjects.forEach(o => { o.draw(octx); }); out.toBlob(async (blob) => { const success = await saveFile(blob, `nateys-studio-${Date.now()}.png`); if (success) showToast('Exported PNG', 'fa-download'); }, 'image/png'); }
+
+function toggleMirror() { mirrorMode = !mirrorMode; document.getElementById('mirrorWarning').style.display = mirrorMode ? 'block' : 'none'; document.getElementById('mirrorBtn').classList.toggle('warning', mirrorMode); showToast(`Mirror Mode ${mirrorMode ? 'Activated' : 'Deactivated'}`, 'fa-arrows-left-right'); }
+function toggleSplit() { splitMode = !splitMode; const splitStack = document.getElementById('splitStack'); if (splitMode) { splitStack.style.display = 'block'; splitStack.style.width = CANVAS_WIDTH + 'px'; splitStack.style.height = CANVAS_HEIGHT + 'px'; splitStack.style.background = 'conic-gradient(#e8e8e8 25%, #f5f5f5 0 50%, #e8e8e8 0 75%, #f5f5f5 0) 0 0/20px 20px'; splitStack.style.boxShadow = '0 0 0 1px var(--border-light), 0 20px 60px rgba(0,0,0,0.55)'; document.getElementById('splitBtn').classList.add('primary'); renderObjects(); } else { splitStack.style.display = 'none'; document.getElementById('splitBtn').classList.remove('primary'); splitStack.innerHTML = ''; } }
+
+const tutorialLevels = {
+  basic: [
+    { phase: 'showcase', toolId: 'ellipse', title: 'Tool: Ellipse', text: 'This is the Ellipse tool. You can use it to draw perfect circles and ovals. Let\'s select it.', ref: 'tool_ellipse' },
+    { phase: 'draw', toolId: 'ellipse', title: 'Draw the Face', text: 'Now, draw a large circle on the canvas to form the face.', ref: 'smiley', check: (count) => count >= 1 },
+    { phase: 'showcase', toolId: 'brush', title: 'Tool: Brush', text: 'This is the Brush tool. Great for freehand drawing. Let\'s select it.', ref: 'tool_brush' },
+    { phase: 'draw', toolId: 'brush', title: 'Draw the Eyes', text: 'Draw two small dots for the eyes using the brush.', ref: 'eyes', check: (count) => count >= 2 },
+    { phase: 'draw', toolId: 'brush', title: 'Draw the Smile', text: 'Finally, draw a curved line for the smile.', ref: 'smile', check: (count) => count >= 1 }
+  ],
+  pro: [
+    { phase: 'showcase', toolId: 'rectangle', title: 'Tool: Rectangle', text: 'The Rectangle tool draws squares and rectangles. Let\'s select it.', ref: 'tool_rectangle' },
+    { phase: 'draw', toolId: 'rectangle', title: 'Draw House Base', text: 'Draw the base of the house using the Rectangle tool.', ref: 'house_base', check: (count) => count >= 1 },
+    { phase: 'showcase', toolId: 'line', title: 'Tool: Line', text: 'The Line tool draws straight lines. Let\'s select it.', ref: 'tool_line' },
+    { phase: 'draw', toolId: 'line', title: 'Draw the Roof', text: 'Draw a triangle on top for the roof. (Draw 2 lines)', ref: 'house_roof', check: (count) => count >= 2 },
+    { phase: 'draw', toolId: 'rectangle', title: 'Add Details', text: 'Switch back to Rectangle and add a door and a window. (Draw 2 rectangles)', ref: 'house_details', check: (count) => count >= 2 }
+  ],
+  expert: [
+    { phase: 'showcase', toolId: 'fill', title: 'Tool: Fill', text: 'The Fill tool pours color into enclosed areas. Let\'s select it.', ref: 'tool_fill' },
+    { phase: 'draw', toolId: 'fill', title: 'Color the Sky', text: 'Click the canvas to fill it with the current color.', ref: 'sky', check: (count) => count >= 1 },
+    { phase: 'showcase', toolId: 'line', title: 'Tool: Line', text: 'Back to the Line tool. Let\'s select it.', ref: 'tool_line' },
+    { phase: 'draw', toolId: 'line', title: 'Draw Mountains', text: 'Draw jagged mountains at the bottom. (Draw at least 3 lines)', ref: 'mountains', check: (count) => count >= 3 },
+    { phase: 'showcase', toolId: 'ellipse', title: 'Tool: Ellipse', text: 'The Ellipse tool. Let\'s select it.', ref: 'tool_ellipse' },
+    { phase: 'draw', toolId: 'ellipse', title: 'Draw the Sun', text: 'Draw a sun in the sky.', ref: 'sun', check: (count) => count >= 1 }
+  ]
+};
+
+function startTutorial() { 
+  document.getElementById('tutorialOverlay').classList.add('show'); 
+  tutorialStep = 0; 
+  const card = document.getElementById('tutorialCard');
+  card.classList.remove('drawing-mode');
+  card.style.transform = 'translate(-50%, -50%)';
+  card.style.top = '50%';
+  card.style.left = '50%';
+  card.style.bottom = 'auto';
+  
+  document.getElementById('tutorialLevels').style.display = 'flex'; 
+  document.getElementById('tutorialRef').style.display = 'none'; 
+  document.getElementById('tutorialTitle').textContent = 'Interactive Drawing Course'; 
+  document.getElementById('tutorialText').textContent = 'Learn to use the studio by drawing real things! Choose a level to begin.'; 
+  document.getElementById('nextTutorialBtn').textContent = 'Start'; 
+  document.getElementById('nextTutorialBtn').classList.remove('danger');
+  document.getElementById('nextTutorialBtn').classList.add('primary');
+  document.getElementById('nextTutorialBtn').disabled = false;
+}
+
+function nextTutorialStep() {
+  const steps = tutorialLevels[tutorialLevel];
+  if (tutorialStep >= steps.length) {
+    endTutorial(true);
+    return;
+  }
+  
+  const step = steps[tutorialStep];
+  const card = document.getElementById('tutorialCard');
+  const nextBtn = document.getElementById('nextTutorialBtn');
+  const skipBtn = document.getElementById('skipTutorialBtn');
+  const refDiv = document.getElementById('tutorialRef');
+  const levelsDiv = document.getElementById('tutorialLevels');
+
+  levelsDiv.style.display = 'none';
+  refDiv.style.display = 'grid';
+  
+  document.getElementById('tutorialTitle').textContent = step.title;
+  document.getElementById('tutorialText').textContent = step.text;
+  drawTutorialRef(step.ref);
+
+  if (step.phase === 'showcase') {
+    // Center card, showcase tool, dark background
+    document.getElementById('tutorialOverlay').classList.remove('draw-phase');
+    card.classList.remove('drawing-mode');
+    card.style.transform = 'translate(-50%, -50%)';
+    card.style.top = '50%';
+    card.style.left = '50%';
+    card.style.bottom = 'auto';
+    
+    setTool(step.toolId);
+    
+    nextBtn.textContent = 'Got it!';
+    nextBtn.classList.remove('danger');
+    nextBtn.classList.add('primary');
+    nextBtn.disabled = false;
+    skipBtn.textContent = 'Skip Tutorial';
+  } else if (step.phase === 'draw') {
+    // Move card to bottom left corner, clear background
+    document.getElementById('tutorialOverlay').classList.add('draw-phase');
+    card.classList.add('drawing-mode');
+    card.style.transform = 'none';
+    card.style.top = 'auto';
+    card.style.bottom = '20px';
+    card.style.left = '20px';
+    
+    setTool(step.toolId);
+    
+    tutorialStartObjCount = canvasObjects.length;
+    nextBtn.textContent = 'Check Work';
+    nextBtn.classList.remove('primary');
+    nextBtn.classList.add('danger');
+    nextBtn.disabled = true;
+    skipBtn.textContent = 'Skip Step';
+    
+    const checkInterval = setInterval(() => {
+      if (!document.getElementById('tutorialOverlay').classList.contains('show')) {
+        clearInterval(checkInterval);
+        return;
+      }
+      const newObjs = canvasObjects.length - tutorialStartObjCount;
+      if (step.check(newObjs)) {
+        clearInterval(checkInterval);
+        nextBtn.disabled = false;
+        nextBtn.classList.remove('danger');
+        nextBtn.classList.add('primary');
+        nextBtn.textContent = 'Next Step';
+        showToast('Great job! Click Next Step.', 'fa-check-circle');
+      }
+    }, 500);
+  }
+  
+  tutorialStep++;
+}
+
+function drawTutorialRef(ref) {
+  const refCanvas = document.getElementById('tutorialRef');
+  refCanvas.innerHTML = '';
+  const c = document.createElement('canvas'); c.width = 300; c.height = 120; const ctx = c.getContext('2d');
+  ctx.fillStyle = '#f0f0f0'; ctx.fillRect(0,0,300,120);
+  ctx.strokeStyle = '#000'; ctx.fillStyle = '#000'; ctx.lineWidth = 2; ctx.font = '40px Arial'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+
+  if (ref === 'tool_ellipse') { ctx.fillText('⭕', 150, 60); }
+  else if (ref === 'tool_brush') { ctx.fillText('🖌️', 150, 60); }
+  else if (ref === 'tool_rectangle') { ctx.fillText('⬜', 150, 60); }
+  else if (ref === 'tool_line') { ctx.fillText('📏', 150, 60); }
+  else if (ref === 'tool_fill') { ctx.fillText('🪣', 150, 60); }
+  else if (ref === 'smiley') { ctx.beginPath(); ctx.arc(150, 60, 40, 0, Math.PI*2); ctx.stroke(); }
+  else if (ref === 'eyes') { ctx.beginPath(); ctx.arc(150, 60, 40, 0, Math.PI*2); ctx.stroke(); ctx.beginPath(); ctx.arc(135, 50, 5, 0, Math.PI*2); ctx.fill(); ctx.beginPath(); ctx.arc(165, 50, 5, 0, Math.PI*2); ctx.fill(); }
+  else if (ref === 'smile') { ctx.beginPath(); ctx.arc(150, 60, 40, 0, Math.PI*2); ctx.stroke(); ctx.beginPath(); ctx.arc(135, 50, 5, 0, Math.PI*2); ctx.fill(); ctx.beginPath(); ctx.arc(165, 50, 5, 0, Math.PI*2); ctx.fill(); ctx.beginPath(); ctx.arc(150, 60, 20, 0.2, Math.PI - 0.2); ctx.stroke(); }
+  else if (ref === 'house_base') { ctx.strokeRect(100, 40, 100, 80); }
+  else if (ref === 'house_roof') { ctx.strokeRect(100, 40, 100, 80); ctx.beginPath(); ctx.moveTo(100, 40); ctx.lineTo(150, 10); ctx.lineTo(200, 40); ctx.stroke(); }
+  else if (ref === 'house_details') { ctx.strokeRect(100, 40, 100, 80); ctx.beginPath(); ctx.moveTo(100, 40); ctx.lineTo(150, 10); ctx.lineTo(200, 40); ctx.stroke(); ctx.strokeRect(120, 70, 20, 30); ctx.strokeRect(160, 70, 20, 30); }
+  else if (ref === 'sky') { ctx.fillStyle = '#87CEEB'; ctx.fillRect(0,0,300,120); }
+  else if (ref === 'mountains') { ctx.fillStyle = '#87CEEB'; ctx.fillRect(0,0,300,120); ctx.beginPath(); ctx.moveTo(0,120); ctx.lineTo(50,60); ctx.lineTo(100,120); ctx.lineTo(150,40); ctx.lineTo(200,120); ctx.lineTo(250,80); ctx.lineTo(300,120); ctx.stroke(); }
+  else if (ref === 'sun') { ctx.fillStyle = '#87CEEB'; ctx.fillRect(0,0,300,120); ctx.beginPath(); ctx.moveTo(0,120); ctx.lineTo(50,60); ctx.lineTo(100,120); ctx.lineTo(150,40); ctx.lineTo(200,120); ctx.lineTo(250,80); ctx.lineTo(300,120); ctx.stroke(); ctx.beginPath(); ctx.arc(240, 30, 15, 0, Math.PI*2); ctx.fillStyle = '#FFD700'; ctx.fill(); }
+  refCanvas.appendChild(c);
+}
+
+function endTutorial(completed = false) { 
+  document.getElementById('tutorialOverlay').classList.remove('show'); 
+  document.getElementById('tutorialOverlay').classList.remove('draw-phase');
+  document.getElementById('tutorialCard').classList.remove('drawing-mode');
+  localStorage.setItem('nateys-tutorial-seen', 'true'); 
+  if (completed) showToast('Course Completed! You\'re an artist!', 'fa-trophy'); 
+}
+
+function bindUI() {
+  document.querySelectorAll('.home-tab').forEach(tab => tab.addEventListener('click', () => { document.querySelectorAll('.home-tab').forEach(t => t.classList.remove('active')); tab.classList.add('active'); document.getElementById('homeContentNew').classList.toggle('hidden', tab.dataset.tab !== 'new'); document.getElementById('homeContentTemplates').classList.toggle('hidden', tab.dataset.tab !== 'templates'); document.getElementById('homeContentRecent').classList.toggle('hidden', tab.dataset.tab !== 'recent'); }));
+  document.querySelectorAll('.bg-option').forEach(btn => btn.addEventListener('click', () => { document.querySelectorAll('.bg-option').forEach(b => b.classList.remove('active')); btn.classList.add('active'); }));
+  document.querySelectorAll('.quick-size-btn').forEach(btn => btn.addEventListener('click', () => { document.getElementById('homeWidth').value = btn.dataset.w; document.getElementById('homeHeight').value = btn.dataset.h; }));
+  document.getElementById('startProjectBtn').addEventListener('click', () => { const unit = document.getElementById('unitSelect').value; let w = parseFloat(document.getElementById('homeWidth').value) || 1200, h = parseFloat(document.getElementById('homeHeight').value) || 800; if (unit === 'cm') { w = Math.round(w * DPI / 2.54); h = Math.round(h * DPI / 2.54); } if (unit === 'in') { w = Math.round(w * DPI); h = Math.round(h * DPI); } startProject(w, h, document.querySelector('.bg-option.active').dataset.bg); });
+  document.getElementById('importImageBtn').addEventListener('click', () => triggerImport(true));
+  document.getElementById('homeBtn').addEventListener('click', () => { document.getElementById('mainApp').style.display = 'none'; document.getElementById('homeScreen').style.display = 'flex'; renderRecentProjects(); });
+  document.getElementById('colorPicker').addEventListener('input', (e) => setColor(e.target.value));
+  document.getElementById('colorHex').addEventListener('change', (e) => { let v = e.target.value.trim(); if (!v.startsWith('#')) v = '#' + v; if (/^#[0-9a-fA-F]{6}$/.test(v)) setColor(v); else e.target.value = currentColor.toUpperCase(); });
+  document.getElementById('brushSize').addEventListener('input', (e) => { brushSize = parseInt(e.target.value); document.getElementById('sizeValue').textContent = brushSize + 'px'; updateStatus(); });
+  document.getElementById('brushOpacity').addEventListener('input', (e) => { brushOpacity = parseInt(e.target.value) / 100; document.getElementById('opacityValue').textContent = e.target.value + '%'; });
+  document.getElementById('brushHardness').addEventListener('input', (e) => { brushHardness = parseInt(e.target.value) / 100; document.getElementById('hardnessValue').textContent = e.target.value + '%'; });
+  document.getElementById('layerOpacity').addEventListener('input', (e) => { const v = parseInt(e.target.value) / 100; layers[activeLayerIndex].opacity = v; document.getElementById('layerOpacityValue').textContent = e.target.value + '%'; layers[activeLayerIndex].canvas.style.opacity = v; });
+  document.getElementById('canvasBgColor').addEventListener('input', (e) => { canvasBgColor = e.target.value; const bgLayer = layers[0]; bgLayer.ctx.clearRect(0,0,CANVAS_WIDTH,CANVAS_HEIGHT); bgLayer.ctx.fillStyle = canvasBgColor; bgLayer.ctx.fillRect(0,0,CANVAS_WIDTH,CANVAS_HEIGHT); renderLayers(); });
+  document.getElementById('undoBtn').addEventListener('click', undo);
+  document.getElementById('redoBtn').addEventListener('click', redo);
+  document.getElementById('newBtn').addEventListener('click', () => { document.getElementById('mainApp').style.display = 'none'; document.getElementById('homeScreen').style.display = 'flex'; renderRecentProjects(); });
+  document.getElementById('resizeBtn').addEventListener('click', () => { document.getElementById('resizeWidth').value = CANVAS_WIDTH; document.getElementById('resizeHeight').value = CANVAS_HEIGHT; document.getElementById('resizeModal').classList.add('show'); });
+  document.getElementById('closeResizeBtn').addEventListener('click', () => document.getElementById('resizeModal').classList.remove('show'));
+  document.getElementById('cancelResizeBtn').addEventListener('click', () => document.getElementById('resizeModal').classList.remove('show'));
+  document.getElementById('applyResizeBtn').addEventListener('click', () => { resizeCanvas(parseInt(document.getElementById('resizeWidth').value) || 1200, parseInt(document.getElementById('resizeHeight').value) || 800); document.getElementById('resizeModal').classList.remove('show'); });
+  document.getElementById('exportPngBtn').addEventListener('click', exportPNG);
+  document.getElementById('saveBtn').addEventListener('click', saveProject);
+  document.getElementById('exportProjBtn').addEventListener('click', exportProjectFile);
+  document.getElementById('importProjBtn').addEventListener('click', importProjectFile);
+  document.getElementById('mirrorBtn').addEventListener('click', toggleMirror);
+  document.getElementById('splitBtn').addEventListener('click', toggleSplit);
+  document.getElementById('addLayerBtn').addEventListener('click', () => addLayer(null, null, false));
+  document.getElementById('addWhiteLayerBtn').addEventListener('click', () => addLayer('#ffffff', null, true));
+  document.getElementById('dupLayerBtn').addEventListener('click', duplicateLayer);
+  document.getElementById('delLayerBtn').addEventListener('click', deleteLayer);
+  document.getElementById('importLayerBtn').addEventListener('click', () => triggerImport(false));
+  document.getElementById('magicLayerBtn').addEventListener('click', () => { const l = layers[activeLayerIndex]; beforeStrokeImageData = l.ctx.getImageData(0, 0, l.canvas.width, l.canvas.height); magicCut(l.ctx, 0, 0); afterStroke('Magic Cut'); });
+  document.getElementById('zoomInBtn').addEventListener('click', () => setZoom(zoom * 1.2));
+  document.getElementById('zoomOutBtn').addEventListener('click', () => setZoom(zoom / 1.2));
+  document.getElementById('zoomFitBtn').addEventListener('click', zoomFit);
+  document.getElementById('historyBtn').addEventListener('click', () => document.getElementById('historyPanel').classList.toggle('show'));
+  document.getElementById('closeHistoryBtn').addEventListener('click', () => document.getElementById('historyPanel').classList.remove('show'));
+  document.getElementById('settingsBtn').addEventListener('click', openSettings);
+  document.getElementById('closeSettingsBtn').addEventListener('click', closeSettings);
+  document.getElementById('saveSettingsBtn').addEventListener('click', () => { saveSettings(); closeSettings(); showToast('Settings saved', 'fa-check'); });
+  document.getElementById('resetSettingsBtn').addEventListener('click', resetSettings);
+  document.querySelectorAll('.modal-tab').forEach(tab => tab.addEventListener('click', () => { document.querySelectorAll('.modal-tab').forEach(t => t.classList.remove('active')); tab.classList.add('active'); showSettingsTab(tab.dataset.tab); }));
+  document.getElementById('tutorialBtn').addEventListener('click', startTutorial);
+  document.getElementById('nextTutorialBtn').addEventListener('click', nextTutorialStep);
+  document.getElementById('skipTutorialBtn').addEventListener('click', () => endTutorial(false));
+  document.querySelectorAll('.level-btn').forEach(btn => btn.addEventListener('click', () => { document.querySelectorAll('.level-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); tutorialLevel = btn.dataset.level; }));
+}
+
+function triggerImport(startFrom) { const input = document.createElement('input'); input.type = 'file'; input.accept = 'image/*'; input.onchange = e => { const file = e.target.files[0]; if (!file) return; const reader = new FileReader(); reader.onload = (ev) => { const img = new Image(); img.onload = () => { if (startFrom) { startProject(img.naturalWidth, img.naturalHeight, 'transparent', ev.target.result); } else { const obj = new CanvasObject('image', { x: 0, y: 0, w: img.naturalWidth, h: img.naturalHeight, color: '#000', strokeWidth: 0 }); obj.ctx.drawImage(img, 0, 0); canvasObjects.push(obj); pushHistory(`Imported Image`); renderObjects(); } }; img.src = ev.target.result; }; reader.readAsDataURL(file); }; input.click(); }
+function buildTools() { const grid = document.getElementById('toolsGrid'); grid.innerHTML = ''; TOOLS.forEach(tool => { const btn = document.createElement('button'); btn.className = 'tool-btn' + (tool.id === currentTool ? ' active' : ''); btn.dataset.tool = tool.id; btn.id = `tool-${tool.id}`; btn.innerHTML = `<i class="fas ${tool.icon}"></i><span class="tool-name">${tool.name}</span><span class="tool-key">${tool.key}</span>`; btn.addEventListener('click', () => setTool(tool.id)); grid.appendChild(btn); btn.addEventListener('mouseenter', (e) => { const tip = document.getElementById('dynamic-tooltip'); tip.innerHTML = `<span class="tooltip-title">${tool.name}</span>${tool.desc}<span class="tooltip-tip">💡 ${tool.tip}</span>`; const rect = btn.getBoundingClientRect(); tip.style.left = (rect.right + 8) + 'px'; tip.style.top = rect.top + 'px'; tip.style.opacity = '1'; }); btn.addEventListener('mouseleave', () => { document.getElementById('dynamic-tooltip').style.opacity = '0'; }); }); }
+function buildSwatches() { const c = document.getElementById('swatches'); c.innerHTML = ''; SWATCH_COLORS.forEach(color => { const s = document.createElement('div'); s.className = 'swatch'; s.style.background = color; s.addEventListener('click', () => setColor(color)); c.appendChild(s); }); }
+function bindKeyboard() { document.addEventListener('keydown', (e) => { if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') { if (e.key === 'Escape') e.target.blur(); return; } if (e.key === 'Escape' && outlineMode) { cancelOutline(); return; } if (e.code === 'Space' && !spaceDown) { spaceDown = true; layers[activeLayerIndex].canvas.style.cursor = 'grab'; e.preventDefault(); return; } if (e.key === 'Backspace' && selectedObjects.length > 0 && currentTool === 'select') { canvasObjects = canvasObjects.filter(o => !selectedObjects.includes(o)); selectedObjects = []; renderObjects(); pushHistory('Deleted'); e.preventDefault(); return; } const key = (e.ctrlKey ? 'Ctrl+' : '') + (e.metaKey ? 'Ctrl+' : '') + (e.shiftKey ? 'Shift+' : '') + (e.altKey ? 'Alt+' : '') + (e.key.length === 1 ? e.key.toUpperCase() : e.key); const sc = settings.shortcuts; if (key === sc.undo) { e.preventDefault(); undo(); return; } if (key === sc.redo) { e.preventDefault(); redo(); return; } if (key === sc.export) { e.preventDefault(); exportPNG(); return; } if (!e.ctrlKey && !e.metaKey && !e.altKey) { for (const tool of TOOLS) { if (key === (sc[tool.id] || tool.key)) { setTool(tool.id); return; } } } }); document.addEventListener('keyup', (e) => { if (e.code === 'Space') { spaceDown = false; layers[activeLayerIndex].canvas.style.cursor = currentTool === 'select' ? 'default' : 'crosshair'; } }); }
+
+function openSettings() { showSettingsTab('shortcuts'); document.getElementById('settingsModal').classList.add('show'); }
+function closeSettings() { document.getElementById('settingsModal').classList.remove('show'); }
+function showSettingsTab(tab) { const body = document.getElementById('settingsBody'); if (tab === 'shortcuts') { const rows = [{ key: 'undo', label: 'Undo' }, { key: 'redo', label: 'Redo' }, { key: 'export', label: 'Export PNG' }]; body.innerHTML = `${rows.map(r => `<div class="setting-row"><div class="setting-label">${r.label}</div><input class="shortcut-input" data-shortcut="${r.key}" value="${settings.shortcuts[r.key] || ''}" readonly></div>`).join('')}<div style="font-size:11px;color:var(--muted);margin:14px 0 6px;text-transform:uppercase;letter-spacing:0.1em;font-weight:600;">Tool Shortcuts</div>${TOOLS.map(tool => `<div class="setting-row"><div class="setting-label">${tool.name}</div><input class="shortcut-input" data-shortcut="${tool.id}" value="${settings.shortcuts[tool.id] || tool.key}" readonly></div>`).join('')}`; document.querySelectorAll('.shortcut-input').forEach(input => input.addEventListener('click', () => { input.classList.add('recording'); input.value = 'Press keys...'; const onKey = (e) => { e.preventDefault(); if (e.key === 'Escape') { input.classList.remove('recording'); input.value = settings.shortcuts[input.dataset.shortcut] || ''; document.removeEventListener('keydown', onKey, true); return; } if (['Control', 'Meta', 'Shift', 'Alt'].includes(e.key)) return; settings.shortcuts[input.dataset.shortcut] = (e.ctrlKey ? 'Ctrl+' : '') + (e.key.length === 1 ? e.key.toUpperCase() : e.key); input.value = settings.shortcuts[input.dataset.shortcut]; input.classList.remove('recording'); document.removeEventListener('keydown', onKey, true); }; document.addEventListener('keydown', onKey, true); })); } else if (tab === 'canvas') { body.innerHTML = `<div class="setting-row"><div class="setting-label">Reset Canvas</div><button class="btn" id="resetCanvasBtn">Reset</button></div><div class="setting-row"><div class="setting-label">Tutorial</div><button class="btn primary" id="startTutorialBtn">Start Tutorial</button></div>`; document.getElementById('resetCanvasBtn').addEventListener('click', () => { document.getElementById('mainApp').style.display = 'none'; document.getElementById('homeScreen').style.display = 'flex'; closeSettings(); }); document.getElementById('startTutorialBtn').addEventListener('click', () => { closeSettings(); startTutorial(); }); } else if (tab === 'appearance') { body.innerHTML = `<div class="setting-row"><div class="setting-label">Accent Color</div><input type="color" id="setAccent" value="${settings.appearance.accent}"></div><div class="setting-row"><div><div class="setting-label">Ask for download location</div><div class="setting-desc">Shows a file picker when exporting.</div></div><label class="toggle"><input type="checkbox" id="setAskDownload" ${settings.appearance.askDownloadLocation ? 'checked' : ''}><span class="toggle-slider"></span></label></div>`; document.getElementById('setAccent').addEventListener('input', (e) => { settings.appearance.accent = e.target.value; applySettings(); }); document.getElementById('setAskDownload').addEventListener('change', (e) => { settings.appearance.askDownloadLocation = e.target.checked; }); } else if (tab === 'storage') { body.innerHTML = `<div class="setting-row"><div><div class="setting-label">Clear All Saved Projects</div><div class="setting-desc">Permanently delete all projects stored in this browser.</div></div><button class="btn danger" id="clearProjectsBtn">Clear All</button></div>`; document.getElementById('clearProjectsBtn').addEventListener('click', async () => { try { await clearAllProjectsFromIDB(); showToast('All projects cleared', 'fa-trash'); renderRecentProjects(); } catch (e) { showToast('Failed to clear', 'fa-exclamation'); } }); } }
+function resetSettings() { settings = { shortcuts: { ...DEFAULT_SHORTCUTS }, appearance: { accent: '#2d9cff', askDownloadLocation: false } }; saveSettings(); applySettings(); const activeTab = document.querySelector('.modal-tab.active').dataset.tab; showSettingsTab(activeTab); showToast('Settings reset to defaults', 'fa-check'); }
+
+async function renderRecentProjects() { const grid = document.getElementById('recentGrid'); grid.innerHTML = ''; let recents = []; try { recents = await getAllProjectsFromIDB(); } catch (e) { grid.innerHTML = `<div class="empty-state"><i class="fas fa-folder-open" style="font-size:36px;margin-bottom:12px;"></i><div>Browser storage is blocked.<br>Use "Export File" to save your work!</div></div>`; return; } if (recents.length === 0) { grid.innerHTML = `<div class="empty-state"><i class="fas fa-folder-open" style="font-size:36px;margin-bottom:12px;"></i><div>No saved projects yet.<br>Start creating and hit Save!</div></div>`; return; } recents.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0)); recents.forEach(p => { const c = document.createElement('div'); c.className = 'recent-card'; c.innerHTML = `<div class="recent-thumb" style="background-image:url('${p.thumbnail}')"></div><div style="padding:10px 12px;display:flex;justify-content:space-between;align-items:center;"><div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><div style="font-size:12px;font-weight:600;">${p.name}</div><div style="font-size:10px;color:var(--muted);font-family:'JetBrains Mono';">${p.width} × ${p.height}</div></div><button class="btn danger icon-only" style="padding:5px;margin-left:8px;" title="Delete"><i class="fas fa-trash"></i></button></div>`; c.querySelector('button').addEventListener('click', async (e) => { e.stopPropagation(); await deleteProjectFromIDB(p.id); renderRecentProjects(); showToast('Project deleted', 'fa-trash'); }); c.addEventListener('click', () => loadProjectData(p)); grid.appendChild(c); }); }
+
+function showToast(message, icon = 'fa-info-circle') { const c = document.getElementById('toastContainer'); const t = document.createElement('div'); t.className = 'toast'; t.innerHTML = `<i class="fas ${icon}"></i> ${message}`; c.appendChild(t); setTimeout(() => t.remove(), 2900); }
+window.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
